@@ -23,7 +23,7 @@ export default function AccountLoginPage() {
     setIsSubmitting(true);
     try {
       await login(email.trim(), password);
-      router.push("/account/orders");
+      router.push(new URLSearchParams(window.location.search).get("next")?.match(/^\/(?!\/)/) ? new URLSearchParams(window.location.search).get("next")! : "/account/orders");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {

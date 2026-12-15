@@ -39,7 +39,7 @@ export default function AccountSignupPage() {
     setIsSubmitting(true);
     try {
       await signup(form.name.trim(), form.email.trim(), form.phone.trim(), form.password);
-      router.push("/account/orders");
+      router.push(new URLSearchParams(window.location.search).get("next")?.match(/^\/(?!\/)/) ? new URLSearchParams(window.location.search).get("next")! : "/account/orders");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {

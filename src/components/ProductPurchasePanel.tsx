@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { formatInr } from "@/lib/format";
+import DeliveryEstimate from "@/components/DeliveryEstimate";
 
 export interface PurchaseVariant {
   id: string;
@@ -61,6 +62,13 @@ export default function ProductPurchasePanel({
   );
 
   const activePrice = selectedVariant?.price ?? basePrice;
+  const outOfStock = selectedVariant !== null && selectedVariant.stock === 0;
+  const maxQty = selectedVariant ? Math.max(selectedVariant.stock, 1) : 99;
+
+  // Keep the chosen quantity within what's in stock when the option changes.
+  useEffect(() => {
+    setQty((q) => Math.min(q, maxQty));
+  }, [maxQty]);
 
   const handleAddToCart = () => {
     addItem(
@@ -146,8 +154,9 @@ export default function ProductPurchasePanel({
           </span>
           <button
             type="button"
-            onClick={() => setQty((q) => q + 1)}
-            className="px-4 py-2 font-mulish text-lg text-ink hover:text-maroon"
+            onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
+            disabled={qty >= maxQty}
+            className="px-4 py-2 font-mulish text-lg text-ink hover:text-maroon disabled:opacity-40"
             aria-label="Increase quantity"
           >
             +
@@ -155,18 +164,22 @@ export default function ProductPurchasePanel({
         </div>
       </div>
 
+      <DeliveryEstimate />
+
       <div ref={ctaRef} className="flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
           onClick={handleAddToCart}
-          className="flex-1 rounded-card border border-maroon px-6 py-3 font-mulish text-sm font-bold text-maroon transition-colors hover:bg-maroon hover:text-ivory"
+          disabled={outOfStock}
+          className="flex-1 disabled:cursor-not-allowed disabled:opacity-50 rounded-card border border-maroon px-6 py-3 font-mulish text-sm font-bold text-maroon transition-colors hover:bg-maroon hover:text-ivory"
         >
           {justAdded ? "Added to Cart" : "Add to Cart"}
         </button>
         <button
           type="button"
           onClick={handleBuyNow}
-          className="flex-1 rounded-card bg-maroon px-6 py-3 font-mulish text-sm font-bold text-ivory shadow-soft transition-colors hover:bg-maroonDeep"
+          disabled={outOfStock}
+          className="flex-1 disabled:cursor-not-allowed disabled:opacity-50 rounded-card bg-maroon px-6 py-3 font-mulish text-sm font-bold text-ivory shadow-soft transition-colors hover:bg-maroonDeep"
         >
           Buy Now
         </button>
@@ -181,14 +194,16 @@ export default function ProductPurchasePanel({
           <button
             type="button"
             onClick={handleAddToCart}
-            className="shrink-0 rounded-card border border-maroon px-4 py-2.5 font-mulish text-xs font-bold text-maroon"
+          disabled={outOfStock}
+            className="shrink-0 disabled:opacity-50 rounded-card border border-maroon px-4 py-2.5 font-mulish text-xs font-bold text-maroon"
           >
             {justAdded ? "Added ✓" : "Add to Cart"}
           </button>
           <button
             type="button"
             onClick={handleBuyNow}
-            className="shrink-0 rounded-card bg-maroon px-4 py-2.5 font-mulish text-xs font-bold text-ivory shadow-soft"
+          disabled={outOfStock}
+            className="shrink-0 disabled:opacity-50 rounded-card bg-maroon px-4 py-2.5 font-mulish text-xs font-bold text-ivory shadow-soft"
           >
             Buy Now
           </button>

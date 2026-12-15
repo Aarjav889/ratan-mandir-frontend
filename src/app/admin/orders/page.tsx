@@ -7,6 +7,7 @@ import { formatInr } from "@/lib/format";
 
 interface OrderView {
   id: string;
+  orderNumber: number;
   status: "PENDING" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED";
   totalAmount: string;
   createdAt: string;
@@ -59,7 +60,7 @@ export default function AdminOrdersPage() {
                       href={`/admin/orders/${order.id}`}
                       className="font-mulish font-semibold text-maroon underline underline-offset-4 hover:text-maroonDeep"
                     >
-                      {order.id.slice(-8).toUpperCase()}
+                      #{order.orderNumber}
                     </Link>
                   </td>
                   <td className="px-4 py-3">

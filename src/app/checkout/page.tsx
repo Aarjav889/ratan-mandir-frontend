@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import Script from "next/script";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useCoupon } from "@/context/CouponContext";
+import { useAuth } from "@/context/AuthContext";
+import DeliveryEstimate from "@/components/DeliveryEstimate";
 import { formatInr } from "@/lib/format";
 
 /** Tells the backend payment succeeded so it marks the order paid and issues the tax invoice. */
@@ -56,6 +59,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, clearCart } = useCart();
   const { coupon, removeCoupon } = useCoupon();
+  const { customer, isLoading: authLoading } = useAuth();
   const discountAmount = coupon ? Math.round(subtotal * (coupon.discountPercent / 100)) : 0;
   const total = subtotal - discountAmount;
   const [form, setForm] = useState<ShippingForm>(EMPTY_FORM);
@@ -63,8 +67,43 @@ export default function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+  const [pinStatus, setPinStatus] = useState<"idle" | "checking" | "ok" | "invalid">("idle");
+
+  // Pre-fill from the logged-in account.
+  useEffect(() => {
+    if (customer) setForm((prev) => ({ ...prev, name: prev.name || customer.name, email: customer.email }));
+  }, [customer]);
+
+  // Look the pincode up; city and state come from the directory, not from typing.
+  useEffect(() => {
+    if (!/^[1-9]\d{5}$/.test(form.pincode)) {
+      setPinStatus("idle");
+      setForm((prev) => (prev.city || prev.state ? { ...prev, city: "", state: "" } : prev));
+      return;
+    }
+    let cancelled = false;
+    setPinStatus("checking");
+    fetch(`/api/pincode/${form.pincode}`)
+      .then(async (res) => {
+        if (cancelled) return;
+        if (!res.ok) {
+          setPinStatus("invalid");
+          setForm((prev) => ({ ...prev, city: "", state: "" }));
+          return;
+        }
+        const place: { city: string; state: string } = await res.json();
+        setPinStatus("ok");
+        setForm((prev) => ({ ...prev, city: place.city, state: place.state }));
+      })
+      .catch(() => !cancelled && setPinStatus("invalid"));
+    return () => {
+      cancelled = true;
+    };
+  }, [form.pincode]);
+
   const handleChange = (field: keyof ShippingForm) => (e: ChangeEvent<HTMLInputElement>) => {
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    const value = field === "pincode" ? e.target.value.replace(/\D/g, "").slice(0, 6) : e.target.value;
+    setForm((prev) => ({ ...prev, [field]: value }));
   };
 
   const handlePay = async () => {
@@ -84,6 +123,10 @@ export default function CheckoutPage() {
       "state",
       "pincode",
     ];
+    if (pinStatus !== "ok") {
+      setError("Please enter a valid Indian pincode.");
+      return;
+    }
     const missing = requiredFields.filter((field) => !form[field].trim());
     if (missing.length > 0) {
       setError("Please fill in all required shipping details.");
@@ -120,6 +163,7 @@ export default function CheckoutPage() {
         currency: string;
         isMock: boolean;
         dbOrderId: string;
+        orderNumber: number;
       } = await res.json();
 
       if (data.isMock || !window.Razorpay) {
@@ -131,7 +175,7 @@ export default function CheckoutPage() {
         clearCart();
         removeCoupon();
         setSuccessMessage(
-          `Order placed (demo mode). Reference: ${data.dbOrderId}. In production, this step opens the real Razorpay payment modal.`
+          `Order placed (demo mode). Order number: #${data.orderNumber}. In production, this step opens the real Razorpay payment modal.`
         );
         setIsSubmitting(false);
         return;
@@ -160,7 +204,7 @@ export default function CheckoutPage() {
           clearCart();
           removeCoupon();
           setSuccessMessage(
-            `Payment successful. Order reference: ${data.dbOrderId}. Your order confirmation will follow shortly.`
+            `Payment successful. Order number: #${data.orderNumber}. Your order confirmation will follow shortly.`
           );
         },
         modal: {
@@ -174,6 +218,35 @@ export default function CheckoutPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (authLoading) {
+    return <div className="container-page py-24 text-center font-mulish text-sm text-inkSoft">Loading…</div>;
+  }
+
+  if (!customer && !successMessage) {
+    return (
+      <div className="container-page flex flex-col items-center gap-4 py-24 text-center">
+        <h1 className="font-marcellus text-3xl text-maroonDeep">Please log in to place your order</h1>
+        <p className="max-w-md font-mulish text-sm text-inkSoft">
+          Your cart is saved. Log in or create an account, and you&apos;ll come straight back here to finish checkout.
+        </p>
+        <div className="flex gap-3">
+          <Link
+            href="/account/login?next=/checkout"
+            className="rounded-card bg-maroon px-7 py-3 font-mulish text-sm font-bold text-ivory shadow-soft hover:bg-maroonDeep"
+          >
+            Log in
+          </Link>
+          <Link
+            href="/account/signup?next=/checkout"
+            className="rounded-card border border-maroon px-7 py-3 font-mulish text-sm font-bold text-maroon"
+          >
+            Create account
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (successMessage) {
     return (
@@ -214,6 +287,7 @@ export default function CheckoutPage() {
               value={form.email}
               onChange={handleChange("email")}
               required
+              readOnly
             />
           </div>
 
@@ -222,10 +296,14 @@ export default function CheckoutPage() {
           <Field label="Address Line 2 (optional)" value={form.line2} onChange={handleChange("line2")} />
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="City" value={form.city} onChange={handleChange("city")} required />
-            <Field label="State" value={form.state} onChange={handleChange("state")} required />
             <Field label="Pincode" value={form.pincode} onChange={handleChange("pincode")} required />
+            <Field label="City" value={form.city} onChange={handleChange("city")} required readOnly placeholder="Filled from pincode" />
+            <Field label="State" value={form.state} onChange={handleChange("state")} required readOnly placeholder="Filled from pincode" />
           </div>
+          {pinStatus === "invalid" && (
+            <p className="-mt-3 font-mulish text-xs text-maroon">We couldn&apos;t find that pincode. Please check it.</p>
+          )}
+          <DeliveryEstimate pincode={form.pincode} />
           <Field label="GSTIN (optional, for business purchases)" value={form.gstin} onChange={handleChange("gstin")} />
         </form>
 
@@ -285,12 +363,16 @@ function Field({
   onChange,
   type = "text",
   required = false,
+  readOnly = false,
+  placeholder,
 }: {
   label: string;
   value: string;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
   type?: string;
   required?: boolean;
+  readOnly?: boolean;
+  placeholder?: string;
 }) {
   return (
     <label className="flex flex-col gap-1.5">
@@ -303,7 +385,9 @@ function Field({
         value={value}
         onChange={onChange}
         required={required}
-        className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+        readOnly={readOnly}
+        placeholder={placeholder}
+        className={`rounded-card border border-line ${readOnly ? "bg-line/30" : "bg-ivory"} px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold`}
       />
     </label>
   );

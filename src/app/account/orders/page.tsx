@@ -16,6 +16,7 @@ interface OrderItemView {
 
 interface OrderView {
   id: string;
+  orderNumber: number;
   status: "PENDING" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED";
   totalAmount: string;
   createdAt: string;
@@ -96,7 +97,7 @@ export default function AccountOrdersPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-mulish text-xs text-inkSoft">
-                  Order #{order.id.slice(-8).toUpperCase()} ·{" "}
+                  Order #{order.orderNumber} ·{" "}
                   {new Date(order.createdAt).toLocaleDateString("en-IN", {
                     day: "numeric",
                     month: "short",

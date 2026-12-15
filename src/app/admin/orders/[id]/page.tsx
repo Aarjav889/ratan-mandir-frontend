@@ -8,6 +8,7 @@ import { formatInr } from "@/lib/format";
 
 interface OrderDetail {
   id: string;
+  orderNumber: number;
   status: "PENDING" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED";
   totalAmount: string;
   discountAmount: string | null;
@@ -70,7 +71,7 @@ export default function AdminOrderDetailPage() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="font-marcellus text-2xl text-maroonDeep">Order #{order.id.slice(-8).toUpperCase()}</h1>
+          <h1 className="font-marcellus text-2xl text-maroonDeep">Order #{order.orderNumber}</h1>
           <p className="mt-1 font-mulish text-xs text-inkSoft">
             Placed{" "}
             {new Date(order.createdAt).toLocaleDateString("en-IN", {

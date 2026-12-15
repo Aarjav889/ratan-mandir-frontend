@@ -15,7 +15,7 @@ interface InvoiceRow {
   taxableValue: string;
   taxAmount: string;
   grandTotal: string;
-  order: { status: string };
+  order: { status: string; orderNumber: number };
 }
 
 interface ListResponse {
@@ -72,7 +72,7 @@ export default function AdminInvoicesPage() {
       res.ok
         ? `${body.issued} invoice(s) created.` +
             (body.skipped?.length
-              ? ` ${body.skipped.length} order(s) skipped: ${body.skipped.map((s: { orderId: string; reason: string }) => `#${s.orderId.slice(-8)} (${s.reason})`).join("; ")}`
+              ? ` ${body.skipped.length} order(s) skipped: ${body.skipped.map((s: { orderId: string; reason: string }) => `${s.orderId.slice(-8)} (${s.reason})`).join("; ")}`
               : "")
         : body.error ?? "Could not create invoices."
     );
@@ -81,11 +81,11 @@ export default function AdminInvoicesPage() {
 
   const exportCsv = () => {
     if (!data) return;
-    const header = ["Invoice no", "Date", "Order ID", "Customer", "Place of supply", "Type", "Taxable value", "GST", "Total"];
+    const header = ["Invoice no", "Date", "Order no", "Customer", "Place of supply", "Type", "Taxable value", "GST", "Total"];
     const rows = data.invoices.map((i) => [
       i.invoiceNumber,
       new Date(i.issuedAt).toISOString().slice(0, 10),
-      i.orderId,
+      i.order.orderNumber,
       i.buyerName,
       i.placeOfSupply,
       i.isInterState ? "IGST" : "CGST+SGST",
@@ -194,7 +194,7 @@ export default function AdminInvoicesPage() {
                   <td className="px-4 py-3 font-mulish text-sm text-inkSoft">{fmtDate(i.issuedAt)}</td>
                   <td className="px-4 py-3 font-mulish text-xs text-inkSoft">
                     <Link href={`/admin/orders/${i.orderId}`} className="hover:text-maroon hover:underline">
-                      {i.orderId.slice(-8)}
+                      #{i.order.orderNumber}
                     </Link>
                     <span className="ml-2 rounded-full bg-ivoryDeep px-2 py-0.5 text-[10px] font-bold">{i.order.status}</span>
                   </td>

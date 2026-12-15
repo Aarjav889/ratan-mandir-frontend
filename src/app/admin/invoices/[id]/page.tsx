@@ -21,6 +21,7 @@ interface InvoiceData {
   invoiceNumber: string;
   issuedAt: string;
   orderId: string;
+  orderNumber?: number;
   paymentStatus: string;
   seller: { tradeName: string; registeredName: string; addressLines: string[]; gstin: string; stateName: string; stateCode: string };
   buyer: { name: string; addressLines: string[]; gstin: string | null; phone: string | null; email: string | null };
@@ -84,7 +85,7 @@ export default function AdminInvoiceDetailPage() {
           <p className="font-mulish text-xs text-inkSoft">
             Issued {new Date(d.issuedAt).toLocaleString("en-IN")} ·{" "}
             <Link href={`/admin/orders/${d.orderId}`} className="underline hover:text-maroon">
-              Order {d.orderId}
+              Order {d.orderNumber ? `#${d.orderNumber}` : d.orderId}
             </Link>
           </p>
         </div>
