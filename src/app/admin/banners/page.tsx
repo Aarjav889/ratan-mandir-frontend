@@ -16,7 +16,6 @@ const ghostBtn =
 
 const CATEGORY_LABELS: Record<string, string> = {
   rudraksha: "Rudraksha",
-  gemstones: "Gemstones",
   "energy-stones": "Energy Stones",
   karungali: "Karungali",
   vastu: "Vastu",

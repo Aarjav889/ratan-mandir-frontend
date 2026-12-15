@@ -97,7 +97,7 @@ export default async function HomePage() {
             </h2>
             <p className="mt-4 font-mulish text-sm leading-relaxed text-inkSoft">
               Ratan Mandir products are independently lab-tested and certified — for
-              Rudraksha, this verifies mukhi count and natural origin; for gemstones, this
+              Rudraksha, this verifies mukhi count and natural origin; for energy stones, this
               verifies that the stone is natural and untreated. Certificate numbers and
               lab partner details will be listed here and on individual product pages
               ahead of launch.
@@ -118,11 +118,11 @@ export default async function HomePage() {
           <div className="order-1 md:order-2">
             <h2 className="font-marcellus text-3xl text-maroonDeep">Our Story</h2>
             <p className="mt-4 font-mulish text-sm leading-relaxed text-inkSoft">
-              Ratan Mandir began with a simple belief: that Rudraksha and gemstones carry
+              Ratan Mandir began with a simple belief: that Rudraksha and sacred stones carry
               real meaning only when their authenticity is beyond question. What started as
               a small family effort to source genuine beads for our own community has grown
               into a dedicated house for authentic, ethically sourced Rudraksha and
-              gemstones — built on transparency, certification, and respect for the
+              energy stones — built on transparency, certification, and respect for the
               traditions these pieces come from.
             </p>
           </div>

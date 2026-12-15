@@ -17,8 +17,7 @@ const selectClass =
 /** Every category / sub-category page a banner can point at. */
 function categoryOptions(): { label: string; href: string }[] {
   const seen = new Set<string>();
-  const out: { label: string; href: string }[] = [{ label: "Gemstones (Navratna)", href: "/shop/gemstones" }];
-  seen.add("/shop/gemstones");
+  const out: { label: string; href: string }[] = [];
   for (const cat of CATEGORY_TAXONOMY) {
     if (!seen.has(cat.href)) {
       out.push({ label: `${cat.label} (all)`, href: cat.href });
@@ -124,7 +123,7 @@ export default function BannerLinkPicker({
       {mode === "custom" && (
         <input
           className={selectClass}
-          placeholder="/shop/gemstones  or  https://example.com/offer"
+          placeholder="/shop/rudraksha  or  https://example.com/offer"
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />

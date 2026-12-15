@@ -7,6 +7,19 @@ import { useCart } from "@/context/CartContext";
 import { useCoupon } from "@/context/CouponContext";
 import { formatInr } from "@/lib/format";
 
+/** Tells the backend payment succeeded so it marks the order paid and issues the tax invoice. */
+async function confirmPayment(body: { dbOrderId: string; razorpayPaymentId?: string; razorpaySignature?: string }) {
+  try {
+    await fetch("/api/checkout/confirm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    // The Razorpay webhook is the fallback; never block the success screen.
+  }
+}
+
 interface ShippingForm {
   name: string;
   email: string;
@@ -114,6 +127,7 @@ export default function CheckoutPage() {
         // We simulate a successful payment locally so the checkout flow can
         // be demoed end-to-end. In LIVE mode, the branch below opens the real
         // Razorpay checkout modal instead.
+        await confirmPayment({ dbOrderId: data.dbOrderId });
         clearCart();
         removeCoupon();
         setSuccessMessage(
@@ -137,7 +151,12 @@ export default function CheckoutPage() {
           contact: form.phone,
         },
         theme: { color: "#7A1620" },
-        handler: () => {
+        handler: async (response: { razorpay_payment_id?: string; razorpay_signature?: string }) => {
+          await confirmPayment({
+            dbOrderId: data.dbOrderId,
+            razorpayPaymentId: response?.razorpay_payment_id,
+            razorpaySignature: response?.razorpay_signature,
+          });
           clearCart();
           removeCoupon();
           setSuccessMessage(

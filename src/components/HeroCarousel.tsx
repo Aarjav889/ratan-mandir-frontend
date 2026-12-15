@@ -21,11 +21,11 @@ const FALLBACK_SLIDES: HeroSlideDto[] = [
     eyebrow: "रतन मंदिर",
     heading: "Ancient Wisdom. Modern Energy.",
     subtext:
-      "Discover thoughtfully sourced, lab-certified Rudraksha and gemstones designed to become part of your everyday journey.",
+      "Discover thoughtfully sourced, lab-certified Rudraksha and energy stones designed to become part of your everyday journey.",
     primaryLabel: "Explore Collection",
     primaryHref: "/shop/rudraksha",
     secondaryLabel: "Find Your Energy",
-    secondaryHref: "/shop/gemstones",
+    secondaryHref: "/shop/energy-stones",
   },
 ];
 

@@ -17,6 +17,7 @@ interface ProductDetail {
   origin: string | null;
   badge: string | null;
   hsnCode: string | null;
+  howToWear: string | null;
   gstRate: string;
   isBestseller: boolean;
   isActive: boolean;
@@ -56,6 +57,7 @@ export default function EditProductPage() {
           origin: p.origin ?? "",
           badge: p.badge ?? "",
           hsnCode: p.hsnCode ?? "",
+          howToWear: p.howToWear ?? "",
           gstRate: String(Number(p.gstRate)),
           isBestseller: p.isBestseller,
           isActive: p.isActive,
@@ -102,6 +104,7 @@ export default function EditProductPage() {
           origin: values.origin.trim() || null,
           badge: values.badge.trim() || null,
           hsnCode: values.hsnCode.trim() || null,
+          howToWear: values.howToWear.trim() || null,
           gstRate: values.gstRate.trim() ? Number(values.gstRate) : 3,
           isBestseller: values.isBestseller,
           isActive: values.isActive,

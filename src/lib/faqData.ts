@@ -5,19 +5,19 @@ export interface FaqItem {
 
 export const DEFAULT_FAQS: FaqItem[] = [
   {
-    question: "How do I know the Rudraksha or gemstone I receive is genuine?",
+    question: "How do I know the Rudraksha or stone I receive is genuine?",
     answer:
-      "Every piece ships with a lab authenticity certificate confirming its origin, mukhi count (for Rudraksha) or gemological details (for gemstones). We source directly from trusted suppliers in Nepal, Indonesia and Ceylon.",
+      "Every piece ships with a lab authenticity certificate confirming its origin, mukhi count (for Rudraksha) or gemological details (for stones). We source directly from trusted suppliers in Nepal, Indonesia and Ceylon.",
   },
   {
-    question: "Can I choose which Rudraksha or gemstone is right for me?",
+    question: "Can I choose which Rudraksha or stone is right for me?",
     answer:
       "Yes — each product page lists its traditional significance and recommended use, so you can choose based on the intention or benefit you're looking for.",
   },
   {
     question: "Do you offer energisation (Prana Pratishtha) for malas and beads?",
     answer:
-      "Yes, on request we can have your Rudraksha or gemstone traditionally energised before dispatch — look for this option at checkout on eligible products.",
+      "Yes, on request we can have your Rudraksha or stone traditionally energised before dispatch — look for this option at checkout on eligible products.",
   },
   {
     question: "What is your return and exchange policy?",

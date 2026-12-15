@@ -51,10 +51,6 @@ export default async function SearchPage({
           No products matched your search. Try a different term, or browse{" "}
           <a href="/shop/rudraksha" className="font-bold text-maroon underline underline-offset-4">
             Rudraksha
-          </a>{" "}
-          and{" "}
-          <a href="/shop/gemstones" className="font-bold text-maroon underline underline-offset-4">
-            Navratna Gemstones
           </a>
           .
         </p>

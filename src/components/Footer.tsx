@@ -70,7 +70,7 @@ export default function Footer() {
         <div>
           <Logo size={96} tone="dark" />
           <p className="mt-3 font-mulish text-sm leading-relaxed text-ivory/75">
-            Authentic, lab-certified Rudraksha beads, malas and gemstones — sourced with
+            Authentic, lab-certified Rudraksha beads, malas and spiritual jewellery — sourced with
             care and shipped with a certificate of authenticity for every piece.
           </p>
           {/* Placeholders — real business contact details to be supplied by the client. */}
@@ -113,11 +113,6 @@ export default function Footer() {
               </Link>
             </li>
           ))}
-          <li>
-            <Link href="/shop/gemstones" className="hover:text-gold">
-              Gemstones
-            </Link>
-          </li>
         </FooterColumn>
 
         <FooterColumn title="Help">

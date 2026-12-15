@@ -50,7 +50,7 @@ export default function Header() {
             <span className="font-yatra hidden text-xs leading-snug tracking-wide text-inkSoft lg:block">
               रतन मंदिर
               <br />
-              Authentic Rudraksha &amp; Gemstones
+              Authentic Rudraksha &amp; Spiritual Jewellery
             </span>
           </Link>
 

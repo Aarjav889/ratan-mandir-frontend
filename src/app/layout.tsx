@@ -35,11 +35,11 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Ratan Mandir — Authentic Rudraksha & Gemstones",
+    default: "Ratan Mandir — Authentic Rudraksha & Spiritual Jewellery",
     template: "%s | Ratan Mandir",
   },
   description:
-    "Ratan Mandir offers lab-certified, authentic Rudraksha beads, malas and Navratna gemstones sourced directly from Nepal, Indonesia and Ceylon.",
+    "Ratan Mandir offers lab-certified, authentic Rudraksha beads, malas and energy stones sourced directly from Nepal, Indonesia and Ceylon.",
   alternates: { canonical: SITE_URL },
   openGraph: {
     siteName: "Ratan Mandir",

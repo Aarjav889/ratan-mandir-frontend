@@ -53,6 +53,7 @@ export interface ProductDetailDto {
   categoryType: CategoryType;
   mukhiNumber: number | null;
   gemstoneName: string | null;
+  howToWear?: string | null;
   origin: string | null;
   isCertified: boolean;
   badge: string | null;

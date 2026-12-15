@@ -18,7 +18,7 @@ export default function CartPage() {
       <div className="container-page flex flex-col items-center gap-6 py-24 text-center">
         <h1 className="font-marcellus text-3xl text-maroonDeep">Your Cart is Empty</h1>
         <p className="max-w-md font-mulish text-sm text-inkSoft">
-          Explore our Rudraksha and gemstone collections to find a piece that resonates
+          Explore our Rudraksha and energy stone collections to find a piece that resonates
           with you.
         </p>
         <Link

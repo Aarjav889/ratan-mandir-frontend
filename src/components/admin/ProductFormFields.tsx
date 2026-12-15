@@ -6,7 +6,6 @@ import { ALLOWED_LABEL, IMAGE_RULES } from "@/lib/imageRules";
 
 const CATEGORY_OPTIONS: { value: string; label: string }[] = [
   { value: "RUDRAKSHA", label: "Rudraksha" },
-  { value: "GEMSTONE", label: "Gemstone" },
   { value: "ENERGY_STONE", label: "Energy Stone" },
   { value: "SPIRITUAL_JEWELLERY", label: "Spiritual Jewellery" },
   { value: "KARUNGALI", label: "Karungali" },
@@ -24,6 +23,7 @@ export interface ProductFormValues {
   origin: string;
   badge: string;
   hsnCode: string;
+  howToWear: string;
   gstRate: string;
   isBestseller: boolean;
   isActive: boolean;
@@ -108,6 +108,19 @@ export default function ProductFormFields({
             rows={4}
             className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
           />
+        </label>
+
+        <label className="flex flex-col gap-1.5">
+          <span className="font-mulish text-xs font-semibold text-inkSoft">How to Wear (optional)</span>
+          <textarea
+            value={values.howToWear}
+            onChange={(e) => onChange({ howToWear: e.target.value })}
+            rows={4}
+            maxLength={2000}
+            placeholder="Shown in the “How to Wear” tab on the product page"
+            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+          />
+          <span className="font-mulish text-xs text-inkSoft">Leave blank to use the default text for this category.</span>
         </label>
 
         <label className="flex flex-col gap-1.5 sm:max-w-xs">

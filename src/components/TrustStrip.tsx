@@ -1,5 +1,5 @@
 const TRUST_ITEMS = [
-  { title: "Lab-Certified Authenticity", detail: "Every bead & gemstone verified" },
+  { title: "Lab-Certified Authenticity", detail: "Every bead & stone verified" },
   { title: "Sourced at Origin", detail: "Nepal, Indonesia & Ceylon" },
   { title: "Energised on Request", detail: "Traditional Vedic rituals" },
   { title: "Secure Payments", detail: "Razorpay-protected checkout" },

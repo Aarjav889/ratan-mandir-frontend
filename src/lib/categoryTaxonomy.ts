@@ -91,7 +91,7 @@ export const CATEGORY_TAXONOMY: CategoryTaxonomyItem[] = [
   {
     slug: "zodiac",
     label: "Rashi / Zodiac",
-    shortCopy: "Gemstone and Rudraksha guidance by birth sign.",
+    shortCopy: "Rudraksha and jewellery guidance by birth sign.",
     live: true,
     href: "/shop/zodiac/zodiac-bracelets",
     subItems: [

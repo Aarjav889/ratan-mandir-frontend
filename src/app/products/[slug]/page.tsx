@@ -123,6 +123,7 @@ function buildTabContent(product: {
   categoryType: CategoryType;
   mukhiNumber: number | null;
   gemstoneName: string | null;
+  howToWear?: string | null;
   origin: string | null;
   isCertified: boolean;
 }) {
@@ -131,7 +132,7 @@ function buildTabContent(product: {
   return {
     description: product.description,
     benefits: copy.benefits(product),
-    howToWear: copy.howToWear,
+    howToWear: product.howToWear?.trim() || copy.howToWear,
     howToWearLabel: copy.howToWearLabel,
     certificate: product.isCertified
       ? `This product ships with a lab authenticity certificate confirming ${copy.certLabel}. Certificate numbers and lab partner details will be listed per product ahead of launch.`
@@ -154,9 +155,6 @@ function getCategoryCrumb(
 ): { name: string; href: string } {
   if (categoryType === "RUDRAKSHA" && mukhiNumber) {
     return { name: `${mukhiNumber} Mukhi Rudraksha`, href: `/shop/${mukhiNumber}` };
-  }
-  if (categoryType === "GEMSTONE") {
-    return { name: "Gemstones", href: "/shop/gemstones" };
   }
   const category = getCategoryBySlug(CATEGORY_TYPE_TO_TAXONOMY_SLUG[categoryType] ?? "");
   return category ? { name: category.label, href: category.href } : { name: "Shop", href: "/" };

@@ -7,10 +7,9 @@ import { CATEGORY_TAXONOMY } from "@/lib/categoryTaxonomy";
 import type { MegaMenuPreview } from "@/types/api";
 
 // Plain links with no dropdown — these are original site sections
-// (Navratna gemstones, brand story), not part of the taxonomy-driven
+// (brand story), not part of the taxonomy-driven
 // mega menu.
 const SIMPLE_LINKS = [
-  { href: "/shop/gemstones", label: "Gemstones" },
   { href: "/#brand-story", label: "Our Story" },
 ];
 

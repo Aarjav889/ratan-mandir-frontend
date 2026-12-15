@@ -73,7 +73,7 @@ export default function SearchBar({ className = "" }: { className?: string }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => setOpen(true)}
-          placeholder="Search Rudraksha, gemstones..."
+          placeholder="Search Rudraksha, energy stones..."
           autoComplete="off"
           className="w-full rounded-l-card border border-r-0 border-line bg-ivory px-4 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
         />

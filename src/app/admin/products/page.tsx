@@ -8,7 +8,6 @@ import { formatInr } from "@/lib/format";
 
 type CategoryType =
   | "RUDRAKSHA"
-  | "GEMSTONE"
   | "ENERGY_STONE"
   | "SPIRITUAL_JEWELLERY"
   | "KARUNGALI"
@@ -18,7 +17,6 @@ type CategoryType =
 
 const CATEGORY_LABELS: Record<CategoryType, string> = {
   RUDRAKSHA: "Rudraksha",
-  GEMSTONE: "Gemstone",
   ENERGY_STONE: "Energy Stone",
   SPIRITUAL_JEWELLERY: "Spiritual Jewellery",
   KARUNGALI: "Karungali",
