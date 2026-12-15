@@ -9,8 +9,7 @@ import CouponField from "@/components/CouponField";
 
 export default function CartPage() {
   const { items, updateQty, removeItem, subtotal } = useCart();
-  const { coupon } = useCoupon();
-  const discountAmount = coupon ? Math.round(subtotal * (coupon.discountPercent / 100)) : 0;
+  const { coupon, discountAmount, label, freeItem } = useCoupon();
   const total = subtotal - discountAmount;
 
   if (items.length === 0) {
@@ -103,17 +102,25 @@ export default function CartPage() {
           <h2 className="font-marcellus text-lg text-ink">Order Summary</h2>
 
           <div className="mt-4">
-            <CouponField subtotal={subtotal} />
+            <CouponField />
           </div>
 
           <div className="mt-4 flex justify-between font-mulish text-sm text-inkSoft">
             <span>Subtotal</span>
             <span className="text-ink">{formatInr(subtotal)}</span>
           </div>
-          {coupon && (
+          {coupon && discountAmount > 0 && (
             <div className="mt-1 flex justify-between font-mulish text-sm text-inkSoft">
-              <span>Discount ({coupon.discountPercent}%)</span>
+              <span>Discount ({label})</span>
               <span className="text-maroon">−{formatInr(discountAmount)}</span>
+            </div>
+          )}
+          {freeItem && (
+            <div className="mt-1 flex justify-between font-mulish text-sm text-inkSoft">
+              <span>
+                {freeItem.name} ({freeItem.variantLabel}) × 1
+              </span>
+              <span className="font-bold text-maroon">FREE</span>
             </div>
           )}
           <div className="mt-1 flex justify-between font-mulish text-sm">

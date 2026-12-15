@@ -9,6 +9,7 @@ import { formatInr } from "@/lib/format";
 interface OrderItemView {
   id: string;
   quantity: number;
+  isFree?: boolean;
   priceAtPurchase: string;
   product: { name: string; slug: string };
   variant: { label: string } | null;
@@ -117,7 +118,7 @@ export default function AccountOrdersPage() {
                 <div key={item.id} className="flex justify-between">
                   <span>
                     {item.product.name}
-                    {item.variant ? ` (${item.variant.label})` : ""} × {item.quantity}
+                    {item.variant ? ` (${item.variant.label})` : ""} × {item.quantity}{item.isFree ? " · FREE GIFT" : ""}
                   </span>
                   <span className="text-ink">
                     {formatInr(Number(item.priceAtPurchase) * item.quantity)}

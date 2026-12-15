@@ -13,13 +13,12 @@ const FREE_SHIPPING_THRESHOLD = 499;
 export default function CartDrawer() {
   const { items, updateQty, removeItem, subtotal, itemCount } = useCart();
   const { isOpen, close } = useCartDrawer();
-  const { coupon } = useCoupon();
+  const { coupon, discountAmount, label, freeItem } = useCoupon();
 
   if (!isOpen) return null;
 
   const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const shippingProgress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
-  const discountAmount = coupon ? Math.round(subtotal * (coupon.discountPercent / 100)) : 0;
   const total = subtotal - discountAmount;
 
   return (
@@ -142,17 +141,25 @@ export default function CartDrawer() {
 
             <div className="border-t border-line px-5 py-5">
               <div className="mb-4">
-                <CouponField subtotal={subtotal} />
+                <CouponField />
               </div>
 
               <div className="flex justify-between font-mulish text-sm">
                 <span className="text-inkSoft">Subtotal</span>
                 <span className="text-ink">{formatInr(subtotal)}</span>
               </div>
-              {coupon && (
+              {coupon && discountAmount > 0 && (
                 <div className="mt-1 flex justify-between font-mulish text-sm">
-                  <span className="text-inkSoft">Discount ({coupon.discountPercent}%)</span>
+                  <span className="text-inkSoft">Discount ({label})</span>
                   <span className="text-maroon">−{formatInr(discountAmount)}</span>
+                </div>
+              )}
+              {freeItem && (
+                <div className="mt-1 flex justify-between font-mulish text-sm">
+                  <span className="text-inkSoft">
+                    {freeItem.name} ({freeItem.variantLabel}) × 1
+                  </span>
+                  <span className="font-bold text-maroon">FREE</span>
                 </div>
               )}
               <div className="mt-1 flex justify-between font-mulish text-sm">

@@ -3,21 +3,22 @@
 import { useState, type FormEvent } from "react";
 import { useCoupon } from "@/context/CouponContext";
 
-export default function CouponField({ subtotal }: { subtotal: number }) {
-  const { coupon, isApplying, error, applyCoupon, removeCoupon } = useCoupon();
+export default function CouponField() {
+  const { coupon, label, inactiveReason, isApplying, error, applyCoupon, removeCoupon } = useCoupon();
   const [code, setCode] = useState("");
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!code.trim()) return;
-    applyCoupon(code, subtotal);
+    applyCoupon(code);
   };
 
   if (coupon) {
     return (
-      <div className="flex items-center justify-between rounded-card border border-maroon/30 bg-maroon/5 px-3 py-2">
+      <div className="flex flex-col gap-1 rounded-card border border-maroon/30 bg-maroon/5 px-3 py-2">
+        <div className="flex items-center justify-between">
         <span className="font-mulish text-xs font-semibold text-maroon">
-          &quot;{coupon.code}&quot; applied — {coupon.discountPercent}% off
+          &quot;{coupon.code}&quot; {inactiveReason ? "saved" : `applied: ${label ?? ""}`}
         </span>
         <button
           type="button"
@@ -26,6 +27,8 @@ export default function CouponField({ subtotal }: { subtotal: number }) {
         >
           Remove
         </button>
+        </div>
+        {inactiveReason && <p className="font-mulish text-xs text-inkSoft">{inactiveReason}</p>}
       </div>
     );
   }

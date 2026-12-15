@@ -29,6 +29,7 @@ interface OrderDetail {
   items: {
     id: string;
     quantity: number;
+    isFree?: boolean;
     priceAtPurchase: string;
     product: { name: string };
     variant: { label: string } | null;
@@ -128,7 +129,7 @@ export default function AdminOrderDetailPage() {
                 {order.items.map((item) => (
                   <tr key={item.id} className="border-b border-line text-sm last:border-0">
                     <td className="py-3 pr-4 text-ink">
-                      {item.product.name}
+                      {item.product.name}{item.isFree ? " (free gift)" : ""}
                       {item.variant && <span className="text-inkSoft"> ({item.variant.label})</span>}
                     </td>
                     <td className="py-3 pr-4 text-inkSoft">{item.quantity}</td>

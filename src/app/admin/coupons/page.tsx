@@ -5,11 +5,27 @@ import Link from "next/link";
 import CouponActiveToggle from "@/components/admin/CouponActiveToggle";
 import { formatInr } from "@/lib/format";
 
+function offerText(c: CouponView): string {
+  switch (c.type) {
+    case "PERCENT": return `${c.discountPercent}% off`;
+    case "FLAT": return `${formatInr(c.discountFlat ?? 0)} off`;
+    case "BUY_X_GET_Y": return `Buy ${c.buyQty}, get ${c.getQty} free`;
+    case "FREE_GIFT": return `Free gift at ${c.minItems}+ items`;
+  }
+}
+
 interface CouponView {
   id: string;
   code: string;
   description: string | null;
+  type: "PERCENT" | "FLAT" | "BUY_X_GET_Y" | "FREE_GIFT";
   discountPercent: number;
+  discountFlat: string | null;
+  buyQty: number | null;
+  getQty: number | null;
+  minItems: number | null;
+  productIds: string[];
+  categories: string[];
   minOrderValue: string | null;
   isActive: boolean;
   expiresAt: string | null;
@@ -54,7 +70,7 @@ export default function AdminCouponsPage() {
             <thead>
               <tr className="border-b border-line text-xs font-semibold uppercase tracking-wide text-inkSoft">
                 <th className="px-4 py-3">Code</th>
-                <th className="px-4 py-3">Discount</th>
+                <th className="px-4 py-3">Offer</th>
                 <th className="px-4 py-3">Min. Order</th>
                 <th className="px-4 py-3">Expires</th>
                 <th className="px-4 py-3">Status</th>
@@ -70,7 +86,14 @@ export default function AdminCouponsPage() {
                       <p className="mt-0.5 font-mulish text-xs text-inkSoft">{coupon.description}</p>
                     )}
                   </td>
-                  <td className="px-4 py-3 font-mulish text-sm text-ink">{coupon.discountPercent}%</td>
+                  <td className="px-4 py-3 font-mulish text-sm text-ink">
+                    {offerText(coupon)}
+                    <p className="mt-0.5 text-xs text-inkSoft">
+                      {coupon.productIds.length + coupon.categories.length === 0
+                        ? "Whole cart"
+                        : `${coupon.productIds.length} product(s), ${coupon.categories.length} categor${coupon.categories.length === 1 ? "y" : "ies"}`}
+                    </p>
+                  </td>
                   <td className="px-4 py-3 font-mulish text-sm text-inkSoft">
                     {coupon.minOrderValue ? formatInr(coupon.minOrderValue) : "—"}
                   </td>

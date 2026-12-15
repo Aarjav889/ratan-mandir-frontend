@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent, type TouchEvent } from "react";
 import Image from "next/image";
 
 export interface GalleryImage {
@@ -8,44 +8,34 @@ export interface GalleryImage {
   altText: string;
 }
 
-const AUTOPLAY_INTERVAL_MS = 2000;
-
 export default function ProductGallery({ images }: { images: GalleryImage[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [autoplayPaused, setAutoplayPaused] = useState(false);
   const [isZooming, setIsZooming] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
   const containerRef = useRef<HTMLDivElement>(null);
   const active = images[activeIndex] ?? images[0];
 
-  // Auto-advance through the gallery, same pause-on-interaction pattern as
-  // the homepage hero carousel. Also pauses while the shopper is zoomed in
-  // on the current image — an image swap mid-inspection would be jarring.
-  useEffect(() => {
-    if (images.length <= 1) return;
-    if (autoplayPaused || isZooming) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % images.length);
-    }, AUTOPLAY_INTERVAL_MS);
+  const handleThumbnailClick = (index: number) => setActiveIndex(index);
+  const goToPrev = () => setActiveIndex((prev) => (prev - 1 + images.length) % images.length);
+  const goToNext = () => setActiveIndex((prev) => (prev + 1) % images.length);
 
-    return () => clearInterval(interval);
-  }, [images.length, autoplayPaused, isZooming]);
-
-  const handleThumbnailClick = (index: number) => {
-    setAutoplayPaused(true);
-    setActiveIndex(index);
+  // Mobile: a mostly-horizontal swipe changes the image; vertical drags still scroll the page.
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
   };
-
-  const goToPrev = () => {
-    setAutoplayPaused(true);
-    setActiveIndex((prev) => (prev - 1 + images.length) % images.length);
-  };
-
-  const goToNext = () => {
-    setAutoplayPaused(true);
-    setActiveIndex((prev) => (prev + 1) % images.length);
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || images.length <= 1) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0) goToNext();
+    else goToPrev();
   };
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
@@ -60,10 +50,13 @@ export default function ProductGallery({ images }: { images: GalleryImage[] }) {
     <div className="mx-auto flex w-full min-w-0 max-w-md flex-col gap-3 md:max-w-none">
       <div
         ref={containerRef}
-        className="relative aspect-square w-full cursor-zoom-in overflow-hidden rounded-card border border-line bg-ivoryDeep"
+        className="relative aspect-square w-full md:cursor-zoom-in overflow-hidden rounded-card border border-line bg-ivoryDeep"
         onMouseEnter={() => setIsZooming(true)}
         onMouseLeave={() => setIsZooming(false)}
         onMouseMove={handleMouseMove}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        style={{ touchAction: "pan-y" }}
       >
         {active ? (
           <Image
@@ -83,22 +76,31 @@ export default function ProductGallery({ images }: { images: GalleryImage[] }) {
 
         {images.length > 1 && (
           <>
-            {/* The entire image is tappable to change it — left half goes
-                back, right half goes forward — with no visible button
-                needed; the whole frame is the control, not just a small
-                icon in the corner. */}
+            {/* Desktop arrows; on mobile the shopper swipes instead. */}
             <button
               type="button"
               onClick={goToPrev}
               aria-label="Previous image"
-              className="absolute inset-y-0 left-0 z-10 w-1/2"
-            />
+              className="absolute left-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-card/90 text-xl text-maroon shadow-soft hover:border-gold md:flex"
+            >
+              ‹
+            </button>
             <button
               type="button"
               onClick={goToNext}
               aria-label="Next image"
-              className="absolute inset-y-0 right-0 z-10 w-1/2"
-            />
+              className="absolute right-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-card/90 text-xl text-maroon shadow-soft hover:border-gold md:flex"
+            >
+              ›
+            </button>
+            <div className="absolute inset-x-0 bottom-2 z-10 flex justify-center gap-1.5 md:hidden">
+              {images.map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-1.5 w-1.5 rounded-full ${i === activeIndex ? "bg-maroon" : "bg-card/80"}`}
+                />
+              ))}
+            </div>
           </>
         )}
       </div>

@@ -58,9 +58,8 @@ declare global {
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, clearCart } = useCart();
-  const { coupon, removeCoupon } = useCoupon();
+  const { coupon, discountAmount, label, freeItem, removeCoupon } = useCoupon();
   const { customer, isLoading: authLoading } = useAuth();
-  const discountAmount = coupon ? Math.round(subtotal * (coupon.discountPercent / 100)) : 0;
   const total = subtotal - discountAmount;
   const [form, setForm] = useState<ShippingForm>(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -323,12 +322,20 @@ export default function CheckoutPage() {
             ))}
           </div>
           <div className="mt-4 border-t border-line pt-4">
-            {coupon && (
+            {coupon && discountAmount > 0 && (
               <div className="mb-2 flex justify-between font-mulish text-sm text-inkSoft">
                 <span>
-                  Discount (&quot;{coupon.code}&quot; · {coupon.discountPercent}%)
+                  Discount (&quot;{coupon.code}&quot; · {label})
                 </span>
                 <span className="text-maroon">−{formatInr(discountAmount)}</span>
+              </div>
+            )}
+            {freeItem && (
+              <div className="mb-2 flex justify-between font-mulish text-sm text-inkSoft">
+                <span>
+                  {freeItem.name} ({freeItem.variantLabel}) × 1
+                </span>
+                <span className="font-bold text-maroon">FREE</span>
               </div>
             )}
             <div className="flex justify-between font-mulish text-sm">
