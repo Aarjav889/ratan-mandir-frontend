@@ -1,5 +1,6 @@
 "use client";
 
+import OtpForm from "@/components/OtpForm";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -61,7 +62,7 @@ export default function AccountOrdersPage() {
           <h1 className="font-marcellus text-3xl text-maroonDeep">My Orders</h1>
           {!authLoading && customer && (
             <p className="mt-1 font-mulish text-sm text-inkSoft">
-              Signed in as {customer.name} ({customer.email})
+              Signed in as {customer.name} ({customer.email ?? customer.loginPhone})
             </p>
           )}
         </div>
@@ -73,6 +74,22 @@ export default function AccountOrdersPage() {
           Log Out
         </button>
       </div>
+
+      {!authLoading && customer && (!customer.email || !customer.loginPhone) && (
+        <div className="mb-8 max-w-md rounded-card border border-line bg-card p-5 shadow-soft">
+          <h2 className="mb-1 font-marcellus text-lg text-maroonDeep">
+            {customer.email ? "Add a WhatsApp number" : "Add an email"}
+          </h2>
+          <p className="mb-4 font-mulish text-xs text-inkSoft">
+            Verify it with a code and you can log in either way, to the same account.
+          </p>
+          <OtpForm
+            mode="link"
+            allowedChannels={[customer.email ? "whatsapp" : "email"]}
+            onDone={() => undefined}
+          />
+        </div>
+      )}
 
       {error && <p className="font-mulish text-sm text-maroon">{error}</p>}
 

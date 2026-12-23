@@ -54,6 +54,10 @@ export interface ProductDetailDto {
   mukhiNumber: number | null;
   gemstoneName: string | null;
   howToWear?: string | null;
+  benefits?: string | null;
+  certificateInfo?: string | null;
+  certificateImageUrl?: string | null;
+  seeks?: string[];
   origin: string | null;
   isCertified: boolean;
   badge: string | null;
@@ -71,6 +75,7 @@ export interface VarietyPageData {
   variety: VarietyDto;
   siblings: VarietyDto[];
   products: ProductCardData[];
+  availableSeeks: string[];
 }
 
 export interface DashboardData {

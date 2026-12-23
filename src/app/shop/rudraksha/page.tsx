@@ -1,9 +1,9 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { apiGet, apiGetOrNull } from "@/lib/api";
 import type { ProductCardData } from "@/components/ProductCard";
 import ProductCard from "@/components/ProductCard";
 import MukhiFilterPanel from "@/components/shop/MukhiFilterPanel";
+import SeekFilter from "@/components/shop/SeekFilter";
 import CategoryBanner from "@/components/CategoryBanner";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -19,23 +19,15 @@ export const metadata: Metadata = {
 // straight to /shop/5, forcing a specific-mukhi view by default; this page
 // is the real "all Rudraksha" landing, with the mukhi picker available in
 // the filter for narrowing down, not applied automatically.
-export default async function AllRudrakshaPage() {
-  const { products, stockedMukhis } = await apiGet<{ products: ProductCardData[]; stockedMukhis: number[] }>(
-    "/catalog/rudraksha"
+export default async function AllRudrakshaPage({ searchParams }: { searchParams: { seek?: string } }) {
+  const { products, stockedMukhis, availableSeeks } = await apiGet<{ products: ProductCardData[]; stockedMukhis: number[]; availableSeeks: string[] }>(
+    `/catalog/rudraksha${searchParams.seek ? `?seek=${encodeURIComponent(searchParams.seek)}` : ""}`
   );
 
   return (
     <>
       <CategoryBanner slug={"rudraksha"} />
       <div className="container-page py-12">
-      <nav className="mb-6 font-mulish text-xs text-inkSoft" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-maroon">
-          Home
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">Rudraksha</span>
-      </nav>
-
       <div className="mb-10">
         <h1 className="font-marcellus text-3xl text-maroonDeep">Rudraksha</h1>
         <p className="mt-2 max-w-2xl font-mulish text-sm text-inkSoft">
@@ -45,7 +37,12 @@ export default async function AllRudrakshaPage() {
       </div>
 
       <div className="grid gap-10 md:grid-cols-[220px_1fr]">
-        <MukhiFilterPanel mukhiNumber={null} stockedMukhis={stockedMukhis} />
+        <div>
+          <MukhiFilterPanel mukhiNumber={null} stockedMukhis={stockedMukhis} />
+          <div className="mt-6">
+            <SeekFilter available={availableSeeks} />
+          </div>
+        </div>
 
         <div>
           {products.length > 0 ? (

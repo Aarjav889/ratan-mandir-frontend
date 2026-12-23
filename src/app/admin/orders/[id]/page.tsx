@@ -15,7 +15,7 @@ interface OrderDetail {
   razorpayOrderId: string | null;
   razorpayPaymentId: string | null;
   createdAt: string;
-  customer: { name: string; email: string; phone: string | null } | null;
+  customer: { name: string; email: string | null; phone: string | null } | null;
   shippingAddress: {
     line1: string;
     line2: string | null;
@@ -186,7 +186,7 @@ export default function AdminOrderDetailPage() {
             {order.customer ? (
               <div className="font-mulish text-sm text-ink">
                 <p>{order.customer.name}</p>
-                <p className="text-inkSoft">{order.customer.email}</p>
+                {order.customer.email && <p className="text-inkSoft">{order.customer.email}</p>}
                 {order.customer.phone && <p className="text-inkSoft">{order.customer.phone}</p>}
               </div>
             ) : (

@@ -9,6 +9,7 @@ import { useCoupon } from "@/context/CouponContext";
 import { useAuth } from "@/context/AuthContext";
 import DeliveryEstimate from "@/components/DeliveryEstimate";
 import { formatInr } from "@/lib/format";
+import { normalizeMobile } from "@/lib/mobile";
 
 /** Tells the backend payment succeeded so it marks the order paid and issues the tax invoice. */
 async function confirmPayment(body: { dbOrderId: string; razorpayPaymentId?: string; razorpaySignature?: string }) {
@@ -70,7 +71,10 @@ export default function CheckoutPage() {
 
   // Pre-fill from the logged-in account.
   useEffect(() => {
-    if (customer) setForm((prev) => ({ ...prev, name: prev.name || customer.name, email: customer.email }));
+    if (customer) setForm((prev) => ({ ...prev, name: prev.name || customer.name,
+      email: customer.email ?? prev.email,
+      phone: prev.phone || customer.loginPhone?.replace(/^\+91/, "") || "",
+    }));
   }, [customer]);
 
   // Look the pincode up; city and state come from the directory, not from typing.
@@ -115,7 +119,6 @@ export default function CheckoutPage() {
 
     const requiredFields: (keyof ShippingForm)[] = [
       "name",
-      "email",
       "phone",
       "line1",
       "city",
@@ -124,6 +127,14 @@ export default function CheckoutPage() {
     ];
     if (pinStatus !== "ok") {
       setError("Please enter a valid Indian pincode.");
+      return;
+    }
+    if (!normalizeMobile(form.phone)) {
+      setError("Enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+    if (form.email.trim() && !/^\S+@\S+\.\S+$/.test(form.email.trim())) {
+      setError("Enter a valid email address or leave it blank.");
       return;
     }
     const missing = requiredFields.filter((field) => !form[field].trim());
@@ -142,6 +153,7 @@ export default function CheckoutPage() {
             productId: item.productId,
             variantId: item.variantId,
             quantity: item.qty,
+            siddh: item.siddh ?? false,
             price: item.price,
           })),
           shippingAddress: form,
@@ -281,16 +293,15 @@ export default function CheckoutPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Full Name" value={form.name} onChange={handleChange("name")} required />
             <Field
-              label="Email"
+              label="Email (optional)"
               type="email"
               value={form.email}
               onChange={handleChange("email")}
-              required
-              readOnly
+              readOnly={!!customer?.email}
             />
           </div>
 
-          <Field label="Phone" type="tel" value={form.phone} onChange={handleChange("phone")} required />
+          <Field label="Mobile Number (for delivery)" type="tel" value={form.phone} onChange={handleChange("phone")} required />
           <Field label="Address Line 1" value={form.line1} onChange={handleChange("line1")} required />
           <Field label="Address Line 2 (optional)" value={form.line2} onChange={handleChange("line2")} />
 
@@ -311,11 +322,12 @@ export default function CheckoutPage() {
           <div className="mt-4 flex flex-col gap-2 font-mulish text-sm text-inkSoft">
             {items.map((item) => (
               <div
-                key={`${item.productId}::${item.variantId ?? "default"}`}
+                key={`${item.productId}::${item.variantId ?? "default"}${item.siddh ? "::siddh" : ""}`}
                 className="flex justify-between"
               >
                 <span>
                   {item.name} × {item.qty}
+                  {item.siddh && <span className="block text-xs text-saffronDeep">incl. Siddh (Pran Pratishtha)</span>}
                 </span>
                 <span className="text-ink">{formatInr(item.price * item.qty)}</span>
               </div>

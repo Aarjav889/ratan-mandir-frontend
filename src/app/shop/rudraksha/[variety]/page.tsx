@@ -1,16 +1,17 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { apiGetOrNull } from "@/lib/api";
 import type { VarietyPageData } from "@/types/api";
 import ProductCard from "@/components/ProductCard";
 import VarietyChipRail from "@/components/shop/VarietyChipRail";
+import SeekFilter from "@/components/shop/SeekFilter";
 import CategoryBanner from "@/components/CategoryBanner";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 interface VarietyPageProps {
   params: { variety: string };
+  searchParams?: { seek?: string };
 }
 
 export async function generateMetadata({ params }: VarietyPageProps): Promise<Metadata> {
@@ -29,8 +30,9 @@ export async function generateMetadata({ params }: VarietyPageProps): Promise<Me
   };
 }
 
-export default async function RudrakshaVarietyPage({ params }: VarietyPageProps) {
-  const data = await apiGetOrNull<VarietyPageData>(`/catalog/rudraksha/varieties/${encodeURIComponent(params.variety)}`);
+export default async function RudrakshaVarietyPage({ params, searchParams }: VarietyPageProps) {
+  const seek = searchParams?.seek ? `?seek=${encodeURIComponent(searchParams.seek)}` : "";
+  const data = await apiGetOrNull<VarietyPageData>(`/catalog/rudraksha/varieties/${encodeURIComponent(params.variety)}${seek}`);
   if (!data) notFound();
   const { variety, siblings, products } = data;
 
@@ -38,18 +40,6 @@ export default async function RudrakshaVarietyPage({ params }: VarietyPageProps)
     <>
       <CategoryBanner slug={"rudraksha"} />
       <div className="container-page py-12">
-      <nav className="mb-6 font-mulish text-xs text-inkSoft" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-maroon">
-          Home
-        </Link>
-        <span className="mx-2">/</span>
-        <Link href="/shop/rudraksha" className="hover:text-maroon">
-          Rudraksha
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{variety.label}</span>
-      </nav>
-
       <div className="mb-10">
         <h1 className="font-marcellus text-3xl text-maroonDeep">{variety.label}</h1>
         <p className="mt-2 max-w-2xl font-mulish text-sm text-inkSoft">{variety.description}</p>
@@ -60,6 +50,8 @@ export default async function RudrakshaVarietyPage({ params }: VarietyPageProps)
         activeSlug={variety.slug}
         basePath="/shop/rudraksha"
       />
+
+      <SeekFilter available={data.availableSeeks} layout="row" />
 
       {products.length > 0 ? (
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">

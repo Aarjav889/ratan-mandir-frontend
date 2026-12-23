@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { CONSULTATION_MESSAGE, whatsappHref } from "@/lib/contact";
 import { useCart } from "@/context/CartContext";
 import { useCartDrawer } from "@/context/CartDrawerContext";
 import { useAuth } from "@/context/AuthContext";
@@ -19,6 +21,8 @@ export default function Header() {
   const { open: openCartDrawer } = useCartDrawer();
   const { customer } = useAuth();
   const { count: wishlistCount } = useWishlist();
+  const pathname = usePathname();
+  const router = useRouter();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [menuPreview, setMenuPreview] = useState<MegaMenuPreview>({});
 
@@ -33,6 +37,16 @@ export default function Header() {
       .catch(() => setMenuPreview({}));
   }, []);
 
+  // Clicking the logo while already on the home page doesn't navigate, so
+  // refresh the data and scroll to the top instead; elsewhere the Link navigates.
+  const handleLogoClick = () => {
+    setMobileNavOpen(false);
+    if (pathname === "/") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      router.refresh();
+    }
+  };
+
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-ivory/95 backdrop-blur">
@@ -45,7 +59,7 @@ export default function Header() {
               onOpenCategories; Cart opens the same drawer via
               openCartDrawer), so showing them in the header too was pure
               duplication on small screens. */}
-          <Link href="/" aria-label="Ratan Mandir — home" className="flex items-center gap-3 leading-none">
+          <Link href="/" onClick={handleLogoClick} aria-label="Ratan Mandir — home" className="flex items-center gap-3 leading-none">
             <Logo size={64} priority />
             <span className="font-yatra hidden text-xs leading-snug tracking-wide text-inkSoft lg:block">
               रतन मंदिर
@@ -59,6 +73,15 @@ export default function Header() {
           </div>
 
           <div className="ml-auto flex items-center gap-3">
+            <a
+              href={whatsappHref(CONSULTATION_MESSAGE)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="whitespace-nowrap rounded-card bg-maroon px-3 py-2 font-mulish text-xs font-bold text-ivory shadow-soft transition-colors hover:bg-maroonDeep md:px-4 md:text-sm"
+            >
+              <span className="md:hidden">Free Consult</span>
+              <span className="hidden md:inline">Get Free Consultation</span>
+            </a>
             {/* Desktop gets the text pill; mobile previously had no login
                 entry point at all other than scrolling to the bottom of
                 the categories drawer — this icon makes it directly visible

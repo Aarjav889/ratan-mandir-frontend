@@ -38,7 +38,7 @@ export default function CartPage() {
         <div className="flex flex-col divide-y divide-line rounded-card border border-line bg-card shadow-soft">
           {items.map((item) => (
             <div
-              key={`${item.productId}::${item.variantId ?? "default"}`}
+              key={`${item.productId}::${item.variantId ?? "default"}${item.siddh ? "::siddh" : ""}`}
               className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center"
             >
               <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-card border border-line bg-ivoryDeep">
@@ -55,6 +55,7 @@ export default function CartPage() {
                 {item.variantLabel && (
                   <p className="mt-1 font-mulish text-xs text-inkSoft">{item.variantLabel}</p>
                 )}
+                {item.siddh && <p className="mt-1 font-mulish text-xs text-saffronDeep">+ Siddh (Pran Pratishtha) ₹100 each</p>}
                 <p className="mt-1 flex items-baseline gap-2 font-mulish text-sm">
                   <span className="font-bold text-maroon">{formatInr(item.price)}</span>
                   {!!item.mrp && item.mrp > item.price && (
@@ -67,7 +68,7 @@ export default function CartPage() {
                 <div className="flex items-center rounded-card border border-line">
                   <button
                     type="button"
-                    onClick={() => updateQty(item.productId, item.variantId, item.qty - 1)}
+                    onClick={() => updateQty(item.productId, item.variantId, item.qty - 1, item.siddh)}
                     className="px-3 py-2 font-mulish text-ink hover:text-maroon"
                     aria-label="Decrease quantity"
                   >
@@ -78,7 +79,7 @@ export default function CartPage() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => updateQty(item.productId, item.variantId, item.qty + 1)}
+                    onClick={() => updateQty(item.productId, item.variantId, item.qty + 1, item.siddh)}
                     className="px-3 py-2 font-mulish text-ink hover:text-maroon"
                     aria-label="Increase quantity"
                   >
@@ -88,7 +89,7 @@ export default function CartPage() {
 
                 <button
                   type="button"
-                  onClick={() => removeItem(item.productId, item.variantId)}
+                  onClick={() => removeItem(item.productId, item.variantId, item.siddh)}
                   className="font-mulish text-xs font-semibold text-maroon underline underline-offset-4 hover:text-maroonDeep"
                 >
                   Remove

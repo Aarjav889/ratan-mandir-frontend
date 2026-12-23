@@ -4,8 +4,8 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { CATEGORY_TAXONOMY } from "@/lib/categoryTaxonomy";
 import Logo from "@/components/Logo";
+import { whatsappHref } from "@/lib/contact";
 
-const WHATSAPP_NUMBER = "910000000000";
 const PAYMENT_METHODS = ["UPI", "Visa", "Mastercard", "Razorpay", "COD"];
 const SOCIAL_LINKS = [
   { label: "Instagram", href: "#" },
@@ -82,7 +82,7 @@ export default function Footer() {
 
           <div className="mt-4 flex items-center gap-3">
             <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}`}
+              href={whatsappHref()}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat on WhatsApp"

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { apiGetOrNull } from "@/lib/api";
@@ -6,12 +5,14 @@ import type { VarietyPageData } from "@/types/api";
 import ProductCard from "@/components/ProductCard";
 import { getCategoryBySlug } from "@/lib/categoryTaxonomy";
 import VarietyChipRail from "@/components/shop/VarietyChipRail";
+import SeekFilter from "@/components/shop/SeekFilter";
 import CategoryBanner from "@/components/CategoryBanner";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 interface CategoryVarietyPageProps {
   params: { category: string; variety: string };
+  searchParams?: { seek?: string };
 }
 
 export async function generateMetadata({ params }: CategoryVarietyPageProps): Promise<Metadata> {
@@ -35,12 +36,12 @@ export async function generateMetadata({ params }: CategoryVarietyPageProps): Pr
   };
 }
 
-export default async function CategoryVarietyPage({ params }: CategoryVarietyPageProps) {
+export default async function CategoryVarietyPage({ params, searchParams }: CategoryVarietyPageProps) {
   if (params.category === "rudraksha") notFound();
 
   const category = getCategoryBySlug(params.category);
   const data = await apiGetOrNull<VarietyPageData>(
-    `/catalog/categories/${encodeURIComponent(params.category)}/varieties/${encodeURIComponent(params.variety)}`
+    `/catalog/categories/${encodeURIComponent(params.category)}/varieties/${encodeURIComponent(params.variety)}${searchParams?.seek ? `?seek=${encodeURIComponent(searchParams.seek)}` : ""}`
   );
   if (!data) notFound();
   const { variety, siblings: siblingVarieties, products } = data;
@@ -49,18 +50,6 @@ export default async function CategoryVarietyPage({ params }: CategoryVarietyPag
     <>
       <CategoryBanner slug={params.category} />
       <div className="container-page py-12">
-      <nav className="mb-6 font-mulish text-xs text-inkSoft" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-maroon">
-          Home
-        </Link>
-        <span className="mx-2">/</span>
-        <Link href={category?.href ?? "/"} className="hover:text-maroon">
-          {category?.label ?? params.category}
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{variety.label}</span>
-      </nav>
-
       <div className="mb-10">
         <h1 className="font-marcellus text-3xl text-maroonDeep">{variety.label}</h1>
         <p className="mt-2 max-w-2xl font-mulish text-sm text-inkSoft">{variety.description}</p>
@@ -71,6 +60,8 @@ export default async function CategoryVarietyPage({ params }: CategoryVarietyPag
         activeSlug={variety.slug}
         basePath={`/shop/${params.category}`}
       />
+
+      <SeekFilter available={data.availableSeeks} layout="row" />
 
       {products.length > 0 ? (
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">

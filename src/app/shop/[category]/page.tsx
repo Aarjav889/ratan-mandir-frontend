@@ -1,10 +1,10 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { apiGetOrNull } from "@/lib/api";
 import type { MukhiInfoDto } from "@/types/api";
 import type { ProductCardData } from "@/components/ProductCard";
 import ProductCard from "@/components/ProductCard";
+import SeekFilter from "@/components/shop/SeekFilter";
 import MukhiFilterPanel from "@/components/shop/MukhiFilterPanel";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -20,6 +20,7 @@ const MAX_MUKHI = 18;
 // name differs.
 interface ShopMukhiPageProps {
   params: { category: string };
+  searchParams?: { seek?: string };
 }
 
 export async function generateMetadata({ params }: ShopMukhiPageProps): Promise<Metadata> {
@@ -50,34 +51,22 @@ interface MukhiPageData {
   mukhiInfo: MukhiInfoDto | null;
   products: ProductCardData[];
   stockedMukhis: number[];
+  availableSeeks: string[];
 }
 
-export default async function ShopMukhiPage({ params }: ShopMukhiPageProps) {
+export default async function ShopMukhiPage({ params, searchParams }: ShopMukhiPageProps) {
   const mukhiNumber = parseInt(params.category, 10);
 
   if (Number.isNaN(mukhiNumber) || mukhiNumber < 1 || mukhiNumber > MAX_MUKHI) {
     notFound();
   }
 
-  const data = await apiGetOrNull<MukhiPageData>(`/catalog/mukhi/${mukhiNumber}`);
+  const data = await apiGetOrNull<MukhiPageData>(`/catalog/mukhi/${mukhiNumber}${searchParams?.seek ? `?seek=${encodeURIComponent(searchParams.seek)}` : ""}`);
   if (!data) notFound();
-  const { mukhiInfo, products, stockedMukhis } = data;
+  const { mukhiInfo, products, stockedMukhis, availableSeeks } = data;
 
   return (
     <div className="container-page py-12">
-      {/* Breadcrumb */}
-      <nav className="mb-6 font-mulish text-xs text-inkSoft" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-maroon">
-          Home
-        </Link>
-        <span className="mx-2">/</span>
-        <Link href="/shop/rudraksha" className="hover:text-maroon">
-          Rudraksha
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{mukhiNumber} Mukhi</span>
-      </nav>
-
       <div className="mb-10">
         <h1 className="font-marcellus text-3xl text-maroonDeep">
           {mukhiNumber} Mukhi Rudraksha
@@ -91,7 +80,12 @@ export default async function ShopMukhiPage({ params }: ShopMukhiPageProps) {
       </div>
 
       <div className="grid gap-10 md:grid-cols-[220px_1fr]">
-        <MukhiFilterPanel mukhiNumber={mukhiNumber} stockedMukhis={stockedMukhis} />
+        <div>
+          <MukhiFilterPanel mukhiNumber={mukhiNumber} stockedMukhis={stockedMukhis} />
+          <div className="mt-6">
+            <SeekFilter available={availableSeeks} />
+          </div>
+        </div>
 
         {/* Product grid */}
         <div>
