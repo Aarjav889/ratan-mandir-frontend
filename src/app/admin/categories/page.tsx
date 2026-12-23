@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import PageHeader from "@/components/admin/PageHeader";
 import Panel from "@/components/admin/Panel";
 
@@ -81,7 +82,7 @@ export default function AdminCategoriesPage() {
         <table className="w-full min-w-[680px] text-left text-sm">
           <thead>
             <tr className="border-b border-line text-xs font-bold text-inkSoft">
-              {["Order", "Category", "Sub-categories", "Products", "Status"].map((h) => <th key={h} scope="col" className="px-3 py-3">{h}</th>)}
+              {["Order", "Category", "Sub-categories", "Products", "Status", "Action"].map((h) => <th key={h} scope="col" className="px-3 py-3">{h}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -94,7 +95,7 @@ export default function AdminCategoriesPage() {
                     <button type="button" aria-label={`Move ${c.name} down`} disabled={i === rows.length - 1} onClick={() => move(i, 1)} className="min-h-[44px] min-w-[44px] disabled:opacity-30">↓</button>
                   </div>
                 </td>
-                <td className="px-3 py-2 font-semibold">{c.name}</td>
+                <td className="px-3 py-2 font-semibold"><Link href={`/admin/categories/${c.type}/edit`} className="text-maroon hover:underline">{c.name}</Link></td>
                 <td className="px-3 py-2">{c.subCategories}</td>
                 <td className="px-3 py-2">{c.products}</td>
                 <td className="px-3 py-2">
@@ -108,6 +109,7 @@ export default function AdminCategoriesPage() {
                     {(Object.keys(STATUS_LABEL) as CatStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
                   </select>
                 </td>
+                <td className="px-3 py-2"><Link href={`/admin/categories/${c.type}/edit`} className="font-bold text-maroon hover:underline">Edit</Link></td>
               </tr>
             ))}
           </tbody>

@@ -12,7 +12,7 @@ interface ProductOption {
 }
 
 const selectClass =
-  "w-full min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold";
+  "w-full rounded-card border border-line bg-card px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold";
 
 /** Every category / sub-category page a banner can point at. */
 function categoryOptions(): { label: string; href: string }[] {

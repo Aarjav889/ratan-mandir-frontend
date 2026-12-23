@@ -139,7 +139,25 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         </div>
       </nav>
 
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-7">{children}</main>
+      <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-8 sm:py-7 lg:pb-7">{children}</main>
+
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-card lg:hidden">
+        {[
+          { href: "/admin", label: "Home" },
+          { href: "/admin/orders", label: "Orders" },
+          { href: "/admin/products", label: "Products" },
+          { href: "/admin/reports", label: "Reports" },
+        ].map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            className={`flex min-h-[56px] items-center justify-center text-[13px] ${isActive(item.href) ? "font-extrabold text-maroon" : "font-semibold text-inkSoft"}`}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }

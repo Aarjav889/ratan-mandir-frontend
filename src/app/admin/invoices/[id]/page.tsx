@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import PageHeader from "@/components/admin/PageHeader";
+import { btnGhost, btnPrimary, cardCls, tdCls, thCls } from "@/components/admin/ui";
 import { formatInrPrecise as inr } from "@/lib/format";
 
 interface Line {
@@ -45,15 +47,6 @@ interface InvoiceData {
   couponCode: string | null;
 }
 
-function Block({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-[14px] border border-line bg-card p-5">
-      <h2 className="mb-2 font-mulish text-xs font-bold uppercase tracking-wide text-inkSoft">{title}</h2>
-      <div className="font-mulish text-sm leading-relaxed text-ink">{children}</div>
-    </div>
-  );
-}
-
 export default function AdminInvoiceDetailPage() {
   const params = useParams<{ id: string }>();
   const [invoice, setInvoice] = useState<{ id: string; data: InvoiceData } | null>(null);
@@ -73,151 +66,90 @@ export default function AdminInvoiceDetailPage() {
   if (!invoice) return <p className="text-sm text-inkSoft">Loading...</p>;
   const d = invoice.data;
   const noHsn = d.lines.some((l) => !l.hsn);
+  const rates = Array.from(new Set(d.taxGroups.map((g) => g.rate)));
+  const rateText = rates.length === 1 ? `${rates[0]}%` : "";
+  const half = rates.length === 1 ? `${rates[0] / 2}%` : "";
+  const taxOf = (l: Line, share: number) => l.tax * share;
+  const colHead = d.isInterState ? [`IGST ${rateText}`.trim()] : [`CGST ${half}`.trim(), `SGST ${half}`.trim()];
 
   return (
-    <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link href="/admin/invoices" className="font-mulish text-xs text-inkSoft hover:text-maroon">
-            ← All invoices
-          </Link>
-          <h1 className="font-marcellus text-3xl text-maroonDeep">{d.invoiceNumber}</h1>
-          <p className="font-mulish text-xs text-inkSoft">
-            Issued {new Date(d.issuedAt).toLocaleString("en-IN")} ·{" "}
-            <Link href={`/admin/orders/${d.orderId}`} className="underline hover:text-maroon">
-              Order {d.orderNumber ? `#${d.orderNumber}` : d.orderId}
-            </Link>
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <a
-            href={`/api/admin/invoices/${invoice.id}/pdf`}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-card border border-gold/60 bg-card px-4 py-2 font-mulish text-sm font-bold text-maroon hover:border-gold"
-          >
-            View PDF
-          </a>
-          <a
-            href={`/api/admin/invoices/${invoice.id}/pdf?download=1`}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-maroon px-[18px] text-sm font-extrabold text-ivory hover:bg-maroonDeep"
-          >
-            Download PDF
-          </a>
-        </div>
-      </div>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title={`Invoice ${d.invoiceNumber}`}
+        subtitle={`Issued ${new Date(d.issuedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} for order ${d.orderNumber ? `#${d.orderNumber}` : d.orderId}`}
+        actions={
+          <>
+            <Link href="/admin/invoices" className={btnGhost}>Back</Link>
+            <a href={`/api/admin/invoices/${invoice.id}/pdf`} target="_blank" rel="noreferrer" className={btnGhost}>View PDF</a>
+            <a href={`/api/admin/invoices/${invoice.id}/pdf?download=1`} className={btnPrimary}>Download PDF</a>
+          </>
+        }
+      />
 
       {noHsn && (
-        <p className="mb-4 rounded-card border border-gold/50 bg-ivoryDeep p-3 font-mulish text-xs text-ink">
-          Some items on this invoice have no HSN code, because it wasn&apos;t set on the product when this invoice was
-          issued. Set HSN codes under Products → Edit so future invoices include them.
+        <p className="max-w-[900px] rounded-[10px] border border-gold/50 bg-ivoryDeep p-3 text-xs text-ink">
+          Some items on this invoice have no HSN code, because it wasn&apos;t set on the product when this invoice was issued. Set HSN codes under Products → Edit so future invoices include them.
         </p>
       )}
 
-      <div className="mb-5 grid gap-4 md:grid-cols-3">
-        <Block title="Seller">
-          <p className="font-bold">{d.seller.tradeName}</p>
-          {d.seller.addressLines.map((l) => (
-            <p key={l}>{l}</p>
-          ))}
-          <p>GSTIN: {d.seller.gstin}</p>
-          <p>State: {d.seller.stateName} ({d.seller.stateCode})</p>
-        </Block>
-        <Block title="Bill to">
-          <p className="font-bold">{d.buyer.name}</p>
-          {d.buyer.addressLines.map((l) => (
-            <p key={l}>{l}</p>
-          ))}
-          {d.buyer.gstin && <p>GSTIN: {d.buyer.gstin}</p>}
-          <p>{[d.buyer.phone, d.buyer.email].filter(Boolean).join(" / ")}</p>
-        </Block>
-        <Block title="Supply & payment">
-          <p>
-            Place of supply: {d.placeOfSupply.stateName}
-            {d.placeOfSupply.stateCode ? ` (${d.placeOfSupply.stateCode})` : ""}
-          </p>
-          <p>Tax type: {d.isInterState ? "IGST (inter-state)" : "CGST + SGST (intra-state)"}</p>
-          <p>Reverse charge: {d.reverseCharge}</p>
-          <p>Payment: {d.paymentStatus} · {d.payment.method}</p>
-          <p className="break-all">Transaction ID: {d.payment.transactionId ?? "-"}</p>
-          {d.couponCode && <p>Coupon: {d.couponCode}</p>}
-        </Block>
-      </div>
+      <section className={`${cardCls} flex max-w-[900px] flex-col gap-3.5 overflow-x-auto`}>
+        <h2 className="font-marcellus text-xl font-normal">Tax invoice</h2>
+        <div className="flex flex-wrap gap-3.5 text-sm">
+          <div className="flex-[1_1_220px]">
+            <strong>Sold by</strong>
+            <div className="text-inkSoft">
+              {d.seller.tradeName}
+              {d.seller.addressLines.map((l) => <div key={l}>{l}</div>)}
+              <div>GSTIN {d.seller.gstin}</div>
+            </div>
+          </div>
+          <div className="flex-[1_1_220px]">
+            <strong>Billed and shipped to</strong>
+            <div className="text-inkSoft">
+              {d.buyer.name}
+              {d.buyer.addressLines.map((l) => <div key={l}>{l}</div>)}
+              {d.buyer.gstin && <div>GSTIN {d.buyer.gstin}</div>}
+            </div>
+          </div>
+          <div className="flex-[1_1_220px]">
+            <strong>Supply</strong>
+            <div className="text-inkSoft">
+              <div>Place: {d.placeOfSupply.stateName}</div>
+              <div>Type: {d.isInterState ? "IGST" : "CGST + SGST"}</div>
+              <div className="break-all">Payment: {d.payment.transactionId ?? d.payment.method}</div>
+              {d.couponCode && <div>Coupon: {d.couponCode}</div>}
+            </div>
+          </div>
+        </div>
 
-      <div className="mb-5 overflow-x-auto rounded-[14px] border border-line bg-card">
-        <table className="w-full text-left">
+        <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
           <thead>
-            <tr className="border-b border-line text-xs font-semibold uppercase tracking-wide text-inkSoft">
-              <th className="px-4 py-3">Item</th>
-              <th className="px-4 py-3">HSN</th>
-              <th className="px-4 py-3 text-right">Qty</th>
-              <th className="px-4 py-3 text-right">Rate</th>
-              <th className="px-4 py-3 text-right">Discount</th>
-              <th className="px-4 py-3 text-right">Taxable</th>
-              <th className="px-4 py-3 text-right">GST %</th>
-              <th className="px-4 py-3 text-right">GST</th>
-              <th className="px-4 py-3 text-right">Total</th>
+            <tr>
+              {["Item", "HSN", "Qty", "Taxable", ...colHead].map((h) => <th key={h} scope="col" className={thCls}>{h}</th>)}
             </tr>
           </thead>
           <tbody>
             {d.lines.map((l, i) => (
-              <tr key={i} className="border-b border-line last:border-0 font-mulish text-sm text-ink">
-                <td className="px-4 py-3">{l.name}</td>
-                <td className="px-4 py-3">{l.hsn ?? "-"}</td>
-                <td className="px-4 py-3 text-right">{l.qty}</td>
-                <td className="px-4 py-3 text-right">{inr(l.rate)}</td>
-                <td className="px-4 py-3 text-right">{inr(l.discount)}</td>
-                <td className="px-4 py-3 text-right">{inr(l.taxable)}</td>
-                <td className="px-4 py-3 text-right">{l.gstRate}%</td>
-                <td className="px-4 py-3 text-right">{inr(l.tax)}</td>
-                <td className="px-4 py-3 text-right font-bold">{inr(l.total)}</td>
+              <tr key={i}>
+                <td className={tdCls}>{l.name}</td>
+                <td className={tdCls}>{l.hsn ?? "-"}</td>
+                <td className={tdCls}>{l.qty}</td>
+                <td className={tdCls}>{inr(l.taxable)}</td>
+                {d.isInterState ? (
+                  <td className={tdCls}>{inr(l.tax)}</td>
+                ) : (
+                  <>
+                    <td className={tdCls}>{inr(taxOf(l, 0.5))}</td>
+                    <td className={tdCls}>{inr(taxOf(l, 0.5))}</td>
+                  </>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
-
-      <div className="ml-auto max-w-sm rounded-[14px] border border-line bg-card p-5 font-mulish text-sm text-ink">
-        {[
-          ["Subtotal", d.totals.subtotal],
-          ["Discount", d.totals.discount],
-          ["Shipping / other charges", d.totals.shipping],
-          ["Total taxable value", d.totals.taxableTotal],
-        ].map(([label, value]) => (
-          <div key={label as string} className="flex justify-between py-1">
-            <span>{label}</span>
-            <span>{inr(value as number)}</span>
-          </div>
-        ))}
-        {d.taxGroups.map((g) =>
-          d.isInterState ? (
-            <div key={g.rate} className="flex justify-between py-1">
-              <span>IGST {g.rate}%</span>
-              <span>{inr(g.igst)}</span>
-            </div>
-          ) : (
-            <div key={g.rate}>
-              <div className="flex justify-between py-1">
-                <span>CGST {g.rate / 2}%</span>
-                <span>{inr(g.cgst)}</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span>SGST {g.rate / 2}%</span>
-                <span>{inr(g.sgst)}</span>
-              </div>
-            </div>
-          )
-        )}
-        <div className="flex justify-between py-1">
-          <span>Round off</span>
-          <span>{inr(d.totals.roundOff)}</span>
-        </div>
-        <div className="mt-2 flex justify-between border-t border-gold pt-2 font-bold">
-          <span>Grand total</span>
-          <span>{inr(d.totals.grandTotal)}</span>
-        </div>
-        <p className="mt-3 text-xs text-inkSoft">{d.amountInWords}</p>
-      </div>
+        <div className="self-end text-xl font-extrabold">Total {inr(d.totals.grandTotal)}</div>
+        <p className="text-xs text-inkSoft">{d.amountInWords}</p>
+      </section>
     </div>
   );
 }

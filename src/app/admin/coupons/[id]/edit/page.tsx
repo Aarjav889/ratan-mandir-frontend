@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import CouponForm, { type CouponInitial } from "@/components/admin/CouponForm";
 
 export default function EditCouponPage() {
-  const router = useRouter();
   const params = useParams<{ id: string }>();
   const [coupon, setCoupon] = useState<CouponInitial | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -40,19 +39,5 @@ export default function EditCouponPage() {
   if (loadError) return <p className="text-sm text-maroon">{loadError}</p>;
   if (!coupon) return <p className="text-sm text-inkSoft">Loading...</p>;
 
-  return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="font-marcellus text-3xl text-maroonDeep">Edit Coupon</h1>
-        <button
-          type="button"
-          onClick={() => router.push("/admin/coupons")}
-          className="font-mulish text-xs font-semibold text-inkSoft underline underline-offset-4 hover:text-maroon"
-        >
-          Back to Coupons
-        </button>
-      </div>
-      <CouponForm isEdit initial={coupon} idleLabel="Save Changes" onSubmit={save} />
-    </div>
-  );
+  return <CouponForm title="Edit coupon" isEdit initial={coupon} idleLabel="Save coupon" onSubmit={save} />;
 }

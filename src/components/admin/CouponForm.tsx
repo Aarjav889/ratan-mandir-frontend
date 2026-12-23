@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { FormSection, Field } from "@/components/admin/ProductFormFields";
-import FormActionBar from "@/components/admin/FormActionBar";
+import Link from "next/link";
+import { btnGhost, btnPrimary, cardCls, inputCls as inputCls44 } from "@/components/admin/ui";
 
 export type CouponType = "PERCENT" | "FLAT" | "BUY_X_GET_Y" | "FREE_GIFT";
 
@@ -50,15 +50,16 @@ const TYPES: { value: CouponType; title: string; help: string }[] = [
 
 const numOrNull = (v: string) => (v.trim() ? Number(v) : null);
 
-const inputClass =
-  "min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold";
+const inputClass = inputCls44;
 
 export default function CouponForm({
   initial,
   isEdit,
   idleLabel,
+  title,
   onSubmit,
 }: {
+  title: string;
   initial?: CouponInitial;
   isEdit: boolean;
   idleLabel: string;
@@ -86,6 +87,7 @@ export default function CouponForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const worksOn = !scoped ? "CART" : categories.length && productIds.length ? "BOTH" : productIds.length && !categories.length ? "PRODUCTS" : "CATEGORIES";
 
   useEffect(() => {
     fetch("/api/admin/products")
@@ -157,156 +159,168 @@ export default function CouponForm({
     }
   };
 
+  const offerLabel = (() => {
+    switch (type) {
+      case "PERCENT": return `${percent || "?"}% off`;
+      case "FLAT": return `₹${flat || "?"} off`;
+      case "BUY_X_GET_Y": return `Buy ${buyQty || "?"}, get ${getQty || "?"} free`;
+      case "FREE_GIFT": return `Free gift at ${minItems || "?"}+ items`;
+    }
+  })();
+  const label = "flex min-w-0 flex-col gap-1.5 text-[13px] font-bold";
+  const field = `${inputClass} w-full font-normal`;
+  const typeChips: { value: CouponType; title: string }[] = [
+    { value: "PERCENT", title: "Percent off" },
+    { value: "FLAT", title: "Flat ₹ off" },
+    { value: "BUY_X_GET_Y", title: "Buy X get Y" },
+    { value: "FREE_GIFT", title: "Free gift" },
+  ];
+
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <FormSection title="Basics" description="The code shoppers type, and when it can be used.">
-        {isEdit ? (
-          <label className="flex flex-col gap-1.5">
-            <span className="font-mulish text-xs font-semibold text-inkSoft">Code</span>
-            <input value={code} disabled className="rounded-card border border-line bg-ivoryDeep px-3 py-2 font-mulish text-sm text-inkSoft outline-none" />
-            <span className="font-mulish text-[11px] text-inkSoft">
-              The code can&apos;t be changed once created. Deactivate this coupon and create a new one instead.
-            </span>
-          </label>
-        ) : (
-          <Field label="Code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} required placeholder="e.g. WELCOME10" />
-        )}
-        <Field label="Description (optional, for your own reference)" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. Diwali sale" />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Minimum order (₹, optional)" type="number" value={minOrderValue} onChange={(e) => setMinOrderValue(e.target.value)} />
-          <label className="flex flex-col gap-1.5">
-            <span className="font-mulish text-xs font-semibold text-inkSoft">Expires on (optional)</span>
-            <input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} className={inputClass} />
-          </label>
+    <form
+      className="flex flex-col gap-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleSubmit();
+      }}
+    >
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-marcellus text-3xl font-normal text-maroonDeep">{title}</h1>
+        <div className="flex flex-wrap gap-2.5">
+          <Link href="/admin/coupons" className={btnGhost}>Cancel</Link>
+          <button type="submit" disabled={isSubmitting} className={btnPrimary}>
+            {isSubmitting ? "Saving..." : saved ? "Saved ✓" : idleLabel}
+          </button>
         </div>
-        <label className="flex items-center gap-2 font-mulish text-sm text-ink">
-          <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
-          Active: shoppers can use this code
-        </label>
-      </FormSection>
+      </header>
+      {error && <p role="alert" className="text-sm font-semibold text-maroon">{error}</p>}
 
-      <FormSection title="What does it give?" description="Pick the kind of offer.">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {TYPES.map((t) => (
-            <button
-              key={t.value}
-              type="button"
-              onClick={() => setType(t.value)}
-              className={`rounded-card border p-3 text-left transition-colors ${
-                type === t.value ? "border-maroon bg-maroon/5" : "border-line bg-ivory hover:border-gold"
-              }`}
-            >
-              <span className="block font-mulish text-sm font-bold text-ink">{t.title}</span>
-              <span className="mt-0.5 block font-mulish text-xs text-inkSoft">{t.help}</span>
-            </button>
-          ))}
-        </div>
+      <div className="flex flex-col gap-4">
+        <section className={`${cardCls} flex max-w-[900px] flex-col gap-3.5`}>
+          <h2 className="font-marcellus text-xl font-normal">Offer</h2>
+          <div className="flex flex-wrap gap-2">
+            {typeChips.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                aria-pressed={type === t.value}
+                onClick={() => setType(t.value)}
+                className={type === t.value ? btnPrimary : btnGhost}
+              >
+                {t.title}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-inkSoft">{TYPES.find((t) => t.value === type)?.help}</p>
 
-        {type === "PERCENT" && (
-          <div className="sm:max-w-xs">
-            <Field label="Discount %" type="number" value={percent} onChange={(e) => setPercent(e.target.value)} required />
+          <div className="flex flex-wrap gap-3.5">
+            <label className={`${label} flex-[1_1_200px]`}>
+              Code
+              {isEdit ? (
+                <input value={code} disabled className={`${field} bg-ivoryDeep text-inkSoft`} />
+              ) : (
+                <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="e.g. WELCOME10" className={field} />
+              )}
+            </label>
+            {type === "PERCENT" && (
+              <label className={`${label} flex-[1_1_200px]`}>Discount %<input type="number" value={percent} onChange={(e) => setPercent(e.target.value)} className={field} /></label>
+            )}
+            {type === "FLAT" && (
+              <label className={`${label} flex-[1_1_200px]`}>Discount amount (₹)<input type="number" value={flat} onChange={(e) => setFlat(e.target.value)} className={field} /></label>
+            )}
+            {type === "BUY_X_GET_Y" && (
+              <>
+                <label className={`${label} flex-[1_1_140px]`}>Customer buys<input type="number" value={buyQty} onChange={(e) => setBuyQty(e.target.value)} className={field} /></label>
+                <label className={`${label} flex-[1_1_140px]`}>…and gets free<input type="number" value={getQty} onChange={(e) => setGetQty(e.target.value)} className={field} /></label>
+              </>
+            )}
+            {type === "FREE_GIFT" && (
+              <>
+                <label className={`${label} flex-[1_1_140px]`}>Items needed<input type="number" value={minItems} onChange={(e) => setMinItems(e.target.value)} className={field} /></label>
+                <label className={`${label} flex-[2_1_260px]`}>
+                  Free product
+                  <select value={giftVariantId} onChange={(e) => setGiftVariantId(e.target.value)} className={field}>
+                    <option value="">Choose a product…</option>
+                    {products.filter((p) => p.isActive).flatMap((p) => p.variants.map((v) => <option key={v.id} value={v.id}>{p.name} — {v.label} ({v.stock} in stock)</option>))}
+                  </select>
+                </label>
+              </>
+            )}
+            <label className={`${label} flex-[2_1_260px]`}>
+              Description (for you)
+              <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. New customer offer" className={field} />
+            </label>
           </div>
-        )}
-        {type === "FLAT" && (
-          <div className="sm:max-w-xs">
-            <Field label="Discount amount (₹)" type="number" value={flat} onChange={(e) => setFlat(e.target.value)} required />
-          </div>
-        )}
-        {type === "BUY_X_GET_Y" && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Customer buys (items)" type="number" value={buyQty} onChange={(e) => setBuyQty(e.target.value)} required />
-            <Field label="…and gets free (items)" type="number" value={getQty} onChange={(e) => setGetQty(e.target.value)} required />
-          </div>
-        )}
-        {type === "FREE_GIFT" && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Customer must add (eligible items)" type="number" value={minItems} onChange={(e) => setMinItems(e.target.value)} required />
-            <label className="flex flex-col gap-1.5">
-              <span className="font-mulish text-xs font-semibold text-inkSoft">
-                Free product<span className="text-maroon"> *</span>
-              </span>
-              <select value={giftVariantId} onChange={(e) => setGiftVariantId(e.target.value)} className={inputClass}>
-                <option value="">Choose a product…</option>
-                {products
-                  .filter((p) => p.isActive)
-                  .flatMap((p) =>
-                    p.variants.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {p.name} — {v.label} ({v.stock} in stock)
-                      </option>
-                    ))
-                  )}
+
+          <div className="flex flex-wrap gap-3.5">
+            <label className={`${label} flex-[1_1_200px]`}>Minimum order (₹)<input type="number" value={minOrderValue} onChange={(e) => setMinOrderValue(e.target.value)} className={field} /></label>
+            <label className={`${label} flex-[1_1_200px]`}>Ends on<input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} className={field} /></label>
+            <label className={`${label} flex-[1_1_200px]`}>
+              Works on
+              <select
+                value={worksOn}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setScoped(v !== "CART");
+                  if (v === "CATEGORIES") setProductIds([]);
+                  if (v === "PRODUCTS") setCategories([]);
+                }}
+                className={field}
+              >
+                <option value="CART">Whole cart</option>
+                <option value="CATEGORIES">Chosen categories</option>
+                <option value="PRODUCTS">Chosen products</option>
+                {worksOn === "BOTH" && <option value="BOTH">Categories and products</option>}
               </select>
             </label>
           </div>
-        )}
-      </FormSection>
 
-      <FormSection
-        title="Which items count?"
-        description={type === "FREE_GIFT" || type === "BUY_X_GET_Y" ? "The items that count towards the offer." : "The items the discount applies to."}
-      >
-        <div className="flex gap-6 font-mulish text-sm text-ink">
-          <label className="flex items-center gap-2">
-            <input type="radio" checked={!scoped} onChange={() => setScoped(false)} /> Whole cart
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="radio" checked={scoped} onChange={() => setScoped(true)} /> Selected products &amp; categories
-          </label>
-        </div>
-
-        {scoped && (
-          <>
+          {scoped && (worksOn === "CATEGORIES" || worksOn === "BOTH") && (
             <div>
-              <p className="mb-2 font-mulish text-xs font-semibold text-inkSoft">Categories</p>
+              <p className="mb-2 text-[13px] font-bold">Categories</p>
               <div className="flex flex-wrap gap-2">
                 {CATEGORY_OPTIONS.map((c) => (
-                  <label
-                    key={c.value}
-                    className={`cursor-pointer rounded-card border px-3 py-1.5 font-mulish text-xs font-semibold ${
-                      categories.includes(c.value) ? "border-maroon bg-maroon text-ivory" : "border-line bg-ivory text-ink"
-                    }`}
-                  >
+                  <label key={c.value} className={`flex min-h-[44px] cursor-pointer items-center rounded-[10px] border px-3.5 text-sm font-bold ${categories.includes(c.value) ? "border-maroon bg-maroon text-ivory" : "border-line bg-card text-ink"}`}>
                     <input type="checkbox" className="sr-only" checked={categories.includes(c.value)} onChange={() => toggle(categories, setCategories, c.value)} />
                     {c.label}
                   </label>
                 ))}
               </div>
             </div>
+          )}
 
+          {scoped && (worksOn === "PRODUCTS" || worksOn === "BOTH") && (
             <div>
-              <p className="mb-2 font-mulish text-xs font-semibold text-inkSoft">
-                Products {productIds.length > 0 && `(${productIds.length} selected)`}
-              </p>
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…" className={`${inputClass} mb-2 w-full`} />
-              <div className="max-h-56 overflow-y-auto rounded-card border border-line bg-ivory">
-                {shownProducts.length === 0 && <p className="p-3 font-mulish text-xs text-inkSoft">No products found.</p>}
+              <p className="mb-2 text-[13px] font-bold">Products {productIds.length > 0 && `(${productIds.length} selected)`}</p>
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…" className={`${field} mb-2`} />
+              <div className="max-h-56 overflow-y-auto rounded-[10px] border border-line bg-card">
+                {shownProducts.length === 0 && <p className="p-3 text-xs text-inkSoft">No products found.</p>}
                 {shownProducts.map((p) => (
-                  <label key={p.id} className="flex cursor-pointer items-center gap-2 border-b border-line px-3 py-2 font-mulish text-sm text-ink last:border-0">
-                    <input type="checkbox" checked={productIds.includes(p.id)} onChange={() => toggle(productIds, setProductIds, p.id)} />
+                  <label key={p.id} className="flex min-h-[44px] cursor-pointer items-center gap-2 border-b border-line px-3 text-sm last:border-0">
+                    <input type="checkbox" className="h-[18px] w-[18px] accent-maroon" checked={productIds.includes(p.id)} onChange={() => toggle(productIds, setProductIds, p.id)} />
                     {p.name}
                     {!p.isActive && <span className="text-xs text-inkSoft">(inactive)</span>}
                   </label>
                 ))}
               </div>
             </div>
-            <p className="font-mulish text-xs text-inkSoft">An item counts if it is one of the selected products OR is in a selected category.</p>
-          </>
-        )}
-      </FormSection>
+          )}
 
-      <div className="rounded-card border border-gold/60 bg-gold/10 px-4 py-3 font-mulish text-sm text-ink">
-        <span className="font-bold text-maroonDeep">Summary: </span>
-        {summary}
+          <label className="flex min-h-[44px] items-center gap-2 text-sm">
+            <input type="checkbox" className="h-[18px] w-[18px] accent-maroon" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+            Active
+          </label>
+        </section>
+
+        <section className={`${cardCls} max-w-[900px]`}>
+          <h2 className="mb-3 font-marcellus text-xl font-normal">Customer will see</h2>
+          <div className="rounded-[10px] border border-dashed border-gold bg-[#FFF1DC] p-4">
+            <div className="text-lg font-extrabold tracking-wide text-maroonDeep">{code || "YOURCODE"}</div>
+            <div className="text-sm">{offerLabel}{minOrderValue ? ` on orders above ₹${minOrderValue}` : ""}</div>
+            <div className="mt-1 text-xs text-inkSoft">{summary}</div>
+          </div>
+        </section>
       </div>
-
-      <FormActionBar
-        onSave={handleSubmit}
-        isSubmitting={isSubmitting}
-        savedLabel={saved ? "Saved ✓" : undefined}
-        idleLabel={idleLabel}
-        error={error}
-      />
-    </div>
+    </form>
   );
 }
