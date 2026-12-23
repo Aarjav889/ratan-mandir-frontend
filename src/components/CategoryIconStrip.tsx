@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import { CATEGORY_TAXONOMY } from "@/lib/categoryTaxonomy";
+import { useCategories } from "@/lib/useCategories";
 
 function RudrakshaIcon() {
   return (
@@ -101,11 +103,12 @@ const ICONS: Record<string, () => JSX.Element> = {
 };
 
 export default function CategoryIconStrip() {
+  const categories = useCategories();
   return (
     <div className="border-b border-line bg-ivory">
       <div className="container-page">
         <div className="scrollbar-hide flex gap-6 overflow-x-auto py-5">
-          {CATEGORY_TAXONOMY.map((category) => {
+          {categories.map((category) => {
             const Icon = ICONS[category.slug];
             return (
               <Link

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { CATEGORY_TAXONOMY } from "@/lib/categoryTaxonomy";
+import { useCategories } from "@/lib/useCategories";
 import type { MegaMenuPreview } from "@/types/api";
 
 // Plain links with no dropdown — these are original site sections
@@ -14,13 +14,14 @@ const SIMPLE_LINKS = [
 ];
 
 export default function MegaMenu({ menuPreview }: { menuPreview: MegaMenuPreview }) {
+  const categories = useCategories();
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   // Which subcategory link is currently hovered, if any — the thumbnails
   // on the right track this, falling back to the category-level default
   // when nothing specific is hovered yet.
   const [activeSubHref, setActiveSubHref] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
-  const active = CATEGORY_TAXONOMY.find((category) => category.slug === activeSlug) ?? null;
+  const active = categories.find((category) => category.slug === activeSlug) ?? null;
   const categoryDefaultProducts = active ? menuPreview[active.slug] ?? [] : [];
   const subVarietyProducts = activeSubHref ? menuPreview[activeSubHref] : undefined;
   const previewProducts =
@@ -61,7 +62,7 @@ export default function MegaMenu({ menuPreview }: { menuPreview: MegaMenuPreview
       className="relative hidden items-center gap-7 md:flex"
       onMouseLeave={closeMenu}
     >
-      {CATEGORY_TAXONOMY.map((category) => (
+      {categories.map((category) => (
         <div
           key={category.slug}
           onMouseEnter={() => openCategory(category.slug)}

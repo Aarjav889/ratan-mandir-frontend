@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { CATEGORY_TAXONOMY } from "@/lib/categoryTaxonomy";
+import { useCategories } from "@/lib/useCategories";
 import SearchBar from "@/components/header/SearchBar";
 import type { MegaMenuPreview } from "@/types/api";
 import Logo from "@/components/Logo";
@@ -17,6 +17,7 @@ export default function MobileNav({
   onClose: () => void;
   menuPreview: MegaMenuPreview;
 }) {
+  const categories = useCategories();
   const [openSlug, setOpenSlug] = useState<string | null>(null);
 
   if (!open) return null;
@@ -47,7 +48,7 @@ export default function MobileNav({
         </div>
 
         <div className="flex flex-col divide-y divide-line border-t border-line">
-          {CATEGORY_TAXONOMY.map((category) => {
+          {categories.map((category) => {
             const isOpen = openSlug === category.slug;
             return (
               <div key={category.slug}>

@@ -51,7 +51,9 @@ interface Row {
   variant: Variant;
 }
 
-function stateOf(row: Row): { label: string; tone: keyof typeof pillTone; rank: number } {
+function stateOf(row: Row, catStatus?: string): { label: string; tone: keyof typeof pillTone; rank: number } {
+  if (catStatus === "INACTIVE") return { label: "Category hidden", tone: "grey", rank: 4 };
+  if (catStatus === "COMING_SOON") return { label: "Coming soon", tone: "yellow", rank: 4 };
   if (!row.product.isActive) return { label: "Hidden", tone: "grey", rank: 3 };
   if (row.variant.stock <= 0) return { label: "Sold out", tone: "red", rank: 0 };
   if (row.variant.stock <= LOW) return { label: "Low stock", tone: "amber", rank: 1 };
@@ -64,6 +66,7 @@ export default function AdminProductsPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryType | "ALL">("ALL");
   const [page, setPage] = useState(0);
+  const [catStatus, setCatStatus] = useState<Record<string, string>>({});
   const [stockDraft, setStockDraft] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -74,6 +77,15 @@ export default function AdminProductsPage() {
       })
       .then((data: { products: ProductView[] }) => setProducts(data.products))
       .catch((err) => setError(err instanceof Error ? err.message : "Something went wrong."));
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/admin/categories")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((d: { categories: { type: string; status: string }[] } | null) =>
+        setCatStatus(Object.fromEntries((d?.categories ?? []).map((c) => [c.type, c.status])))
+      )
+      .catch(() => setCatStatus({}));
   }, []);
 
   const allRows: Row[] = useMemo(
@@ -96,8 +108,8 @@ export default function AdminProductsPage() {
     const q = query.trim().toLowerCase();
     return allRows
       .filter((r) => (category === "ALL" || r.product.categoryType === category) && (!q || r.product.name.toLowerCase().includes(q)))
-      .sort((a, b) => stateOf(a).rank - stateOf(b).rank || a.variant.stock - b.variant.stock);
-  }, [allRows, query, category]);
+      .sort((a, b) => stateOf(a, catStatus[a.product.categoryType]).rank - stateOf(b, catStatus[b.product.categoryType]).rank || a.variant.stock - b.variant.stock);
+  }, [allRows, query, category, catStatus]);
 
   const pageRows = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
   const hasNext = (page + 1) * PAGE_SIZE < filtered.length;
@@ -206,7 +218,7 @@ export default function AdminProductsPage() {
             </thead>
             <tbody>
               {pageRows.map((r) => {
-                const st = stateOf(r);
+                const st = stateOf(r, catStatus[r.product.categoryType]);
                 return (
                   <tr key={r.key}>
                     <td className={tdCls}><strong>{r.product.name}</strong><div className="text-xs text-inkSoft">{r.variant.label}</div></td>
