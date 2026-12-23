@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import ProductFormFields, { FormSection, type ProductFormValues } from "@/components/admin/ProductFormFields";
+import ProductFormFields, { type ProductFormValues } from "@/components/admin/ProductFormFields";
 import VariantRowsEditor, { type VariantFormRow } from "@/components/admin/VariantRowsEditor";
-import FormActionBar from "@/components/admin/FormActionBar";
 
 const EMPTY_VALUES: ProductFormValues = {
   name: "",
@@ -100,18 +99,20 @@ export default function NewProductPage() {
   };
 
   return (
-    <div>
-      <h1 className="mb-6 font-marcellus text-3xl text-maroonDeep">Add Product</h1>
-
-      <div className="flex max-w-3xl flex-col gap-6">
-        <ProductFormFields values={values} onChange={patch} />
-
-        <FormSection title="Variants" description="At least one variant is required — use a single row if the product has no real options.">
+    <ProductFormFields
+      title="Add product"
+      values={values}
+      onChange={patch}
+      onSave={handleSubmit}
+      isSubmitting={isSubmitting}
+      saveLabel="Save product"
+      error={error}
+      variants={
+        <>
+          <p className="text-[13px] text-inkSoft">At least one variant is required. Use a single row if the product has no real options.</p>
           <VariantRowsEditor rows={variants} onChange={setVariants} minRows={1} />
-        </FormSection>
-
-        <FormActionBar onSave={handleSubmit} isSubmitting={isSubmitting} idleLabel="Create Product" error={error} />
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }

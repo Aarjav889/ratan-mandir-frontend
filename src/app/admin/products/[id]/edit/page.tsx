@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import ProductFormFields, { FormSection, type ProductFormValues } from "@/components/admin/ProductFormFields";
+import ProductFormFields, { type ProductFormValues } from "@/components/admin/ProductFormFields";
 import VariantRowsEditor, { type VariantFormRow } from "@/components/admin/VariantRowsEditor";
 import VariantEditor from "@/components/admin/VariantEditor";
-import FormActionBar from "@/components/admin/FormActionBar";
 
 interface ProductDetail {
   id: string;
@@ -157,64 +156,49 @@ export default function EditProductPage() {
   if (!loaded || !values) return <p className="text-sm text-inkSoft">Loading...</p>;
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="font-marcellus text-3xl text-maroonDeep">Edit Product</h1>
-        <button
-          type="button"
-          onClick={() => router.push("/admin/products")}
-          className="font-mulish text-xs font-semibold text-inkSoft underline underline-offset-4 hover:text-maroon"
-        >
-          Back to Products
-        </button>
-      </div>
-
-      <div className="flex max-w-3xl flex-col gap-6">
-        <ProductFormFields values={values} onChange={patch} />
-
-        <FormSection title="Variants" description="A variant already used in a past order can't be removed — set its stock to 0 instead.">
+    <ProductFormFields
+      title="Edit product"
+      subtitle={values.name}
+      values={values}
+      onChange={patch}
+      onSave={handleSubmit}
+      isSubmitting={isSubmitting}
+      saveLabel={saved ? "Saved ✓" : "Save product"}
+      error={error}
+      variants={
+        <>
+          <p className="text-[13px] text-inkSoft">A variant already used in a past order can&apos;t be removed. Set its stock to 0 instead.</p>
           {existingVariants.length > 0 ? (
-            <table className="w-full text-left">
-              <thead>
-                <tr className="border-b border-line text-xs font-semibold uppercase tracking-wide text-inkSoft">
-                  <th className="py-2 pr-4">Variant</th>
-                  <th className="py-2 pr-4">Stock</th>
-                  <th className="py-2 pr-4">Price Override</th>
-                  <th className="py-2 pr-4">Save</th>
-                </tr>
-              </thead>
-              <tbody>
-                {existingVariants.map((v) => (
-                  <VariantEditor
-                    key={v.id}
-                    variant={v}
-                    onDeleted={
-                      existingVariants.length > 1
-                        ? () => setExistingVariants((prev) => prev.filter((row) => row.id !== v.id))
-                        : undefined
-                    }
-                  />
-                ))}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[480px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-line text-xs font-bold text-inkSoft">
+                    <th className="px-3 py-2.5">Variant</th>
+                    <th className="px-3 py-2.5">Stock</th>
+                    <th className="px-3 py-2.5">Price change</th>
+                    <th className="px-3 py-2.5">Save</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {existingVariants.map((v) => (
+                    <VariantEditor
+                      key={v.id}
+                      variant={v}
+                      onDeleted={existingVariants.length > 1 ? () => setExistingVariants((prev) => prev.filter((row) => row.id !== v.id)) : undefined}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
-            <p className="font-mulish text-xs text-inkSoft">No variants yet.</p>
+            <p className="text-xs text-inkSoft">No variants yet.</p>
           )}
-
-          <div className="border-t border-line pt-4">
-            <span className="mb-2 block font-mulish text-xs font-semibold text-inkSoft">Add New Variant</span>
+          <div className="border-t border-line pt-3.5">
+            <span className="mb-2 block text-[13px] font-bold">Add variant</span>
             <VariantRowsEditor rows={newVariants} onChange={setNewVariants} minRows={0} />
           </div>
-        </FormSection>
-
-        <FormActionBar
-          onSave={handleSubmit}
-          isSubmitting={isSubmitting}
-          savedLabel={saved ? "Saved ✓" : undefined}
-          idleLabel="Save Changes"
-          error={error}
-        />
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
