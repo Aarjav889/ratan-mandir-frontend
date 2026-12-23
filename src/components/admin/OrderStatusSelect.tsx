@@ -39,7 +39,7 @@ export default function OrderStatusSelect({ orderId, status }: { orderId: string
         value={value}
         disabled={isSaving}
         onChange={(e) => handleChange(e.target.value as Status)}
-        className="rounded-card border border-line bg-ivory px-2 py-1.5 text-sm text-ink outline-none focus:border-gold disabled:opacity-60"
+        className="min-h-[44px] rounded-[10px] border border-line bg-card px-3 py-1.5 text-sm text-ink outline-none focus:border-gold disabled:opacity-60"
       >
         {STATUSES.map((s) => (
           <option key={s} value={s}>

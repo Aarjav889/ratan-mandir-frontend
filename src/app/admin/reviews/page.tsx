@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import PageHeader from "@/components/admin/PageHeader";
+import { btnGhost, cardCls } from "@/components/admin/ui";
 
 interface ReviewView {
   id: string;
@@ -40,48 +42,54 @@ export default function AdminReviewsPage() {
     }
   };
 
+  const list = reviews ?? [];
+  const avg = list.length ? list.reduce((s, r) => s + r.rating, 0) / list.length : 0;
+  const stars = (n: number) => "★".repeat(n) + "☆".repeat(5 - n);
+
   return (
-    <div>
-      <h1 className="mb-6 font-marcellus text-3xl text-maroonDeep">Reviews</h1>
-
-      {error && <p className="mb-4 text-sm text-maroon">{error}</p>}
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Reviews" subtitle="Read and remove product reviews" />
+      {error && <p className="text-sm text-maroon">{error}</p>}
       {!error && reviews === null && <p className="text-sm text-inkSoft">Loading...</p>}
-      {reviews && reviews.length === 0 && (
-        <p className="font-mulish text-sm text-inkSoft">No reviews yet.</p>
-      )}
 
-      <div className="flex flex-col gap-3">
-        {reviews?.map((review) => (
-          <div key={review.id} className="rounded-card border border-line bg-card p-5 shadow-soft">
-            <div className="mb-2 flex items-start justify-between gap-4">
-              <div>
-                <p className="font-marcellus text-sm text-maroonDeep">{review.product.name}</p>
-                <p className="font-mulish text-xs text-inkSoft">
-                  {review.customerName} · {"★".repeat(review.rating)}
-                  {"☆".repeat(5 - review.rating)}
-                  {review.isVerified && <span className="ml-2 text-maroon">Verified</span>}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleDelete(review.id)}
-                disabled={deletingId === review.id}
-                className="shrink-0 rounded-card border border-line px-3 py-1.5 font-mulish text-xs font-semibold text-inkSoft transition-colors hover:border-maroon hover:text-maroon disabled:opacity-50"
-              >
-                {deletingId === review.id ? "Removing..." : "Remove"}
-              </button>
-            </div>
-            <p className="font-mulish text-sm text-ink">{review.comment}</p>
-            <p className="mt-2 font-mulish text-[11px] text-inkSoft">
-              {new Date(review.createdAt).toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
+      {reviews && (
+        <div className="flex flex-wrap items-start gap-4">
+          <section className={`${cardCls} flex-[1_1_300px]`}>
+            <h2 className="mb-2 font-marcellus text-xl font-normal">Rating summary</h2>
+            <div className="mb-3 text-[34px] font-extrabold">{avg.toFixed(1)} <span className="text-sm font-normal text-inkSoft">out of 5 · {list.length} reviews</span></div>
+            <div className="flex flex-col gap-2.5 text-sm">
+              {[5, 4, 3, 2, 1].map((n) => {
+                const c = list.filter((r) => r.rating === n).length;
+                return (
+                  <div key={n}>
+                    <div className="flex justify-between"><span>{n} star</span><strong>{c}</strong></div>
+                    <div className="mt-1 h-2 rounded bg-maroon" style={{ width: `${list.length ? Math.max(c ? 3 : 0, (c / list.length) * 100) : 0}%` }} />
+                  </div>
+                );
               })}
-            </p>
+            </div>
+          </section>
+
+          <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3.5">
+            {list.length === 0 && <p className="text-sm text-inkSoft">No reviews yet.</p>}
+            {list.map((r) => (
+              <section key={r.id} className={cardCls}>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <strong>{r.product.name}</strong>
+                    <div className="text-xs text-inkSoft">
+                      {r.customerName} · <span role="img" aria-label={`${r.rating} out of 5 stars`}>{stars(r.rating)}</span> · {new Date(r.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                      {r.isVerified ? " · Verified" : ""}
+                    </div>
+                  </div>
+                  <button type="button" onClick={() => handleDelete(r.id)} disabled={deletingId === r.id} className={btnGhost}>{deletingId === r.id ? "Removing..." : "Remove"}</button>
+                </div>
+                <p className="mt-2.5 text-sm">{r.comment}</p>
+              </section>
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

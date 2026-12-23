@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { formatInrPrecise as formatInr } from "@/lib/format";
+import PageHeader from "@/components/admin/PageHeader";
+import { btnGhost, btnPrimary, cardCls, inputCls, tdCls, thCls } from "@/components/admin/ui";
+import { formatInr } from "@/lib/format";
 
 interface InvoiceRow {
   id: string;
@@ -23,13 +25,7 @@ interface ListResponse {
   totals: { count: number; taxable: number; tax: number; total: number };
 }
 
-const inputClass =
-  "rounded-card border border-line bg-card px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold";
-const btn =
-  "rounded-card border border-gold/60 bg-card px-3 py-2 font-mulish text-xs font-semibold text-maroon transition-colors hover:border-gold disabled:opacity-50";
-
-const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
 export default function AdminInvoicesPage() {
   const [q, setQ] = useState("");
@@ -39,6 +35,7 @@ export default function AdminInvoicesPage() {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [missing, setMissing] = useState(0);
 
   const load = useCallback(() => {
     const params = new URLSearchParams();
@@ -54,6 +51,13 @@ export default function AdminInvoicesPage() {
       .then(setData)
       .catch((err) => setError(err instanceof Error ? err.message : "Something went wrong."));
   }, [q, from, to]);
+
+  useEffect(() => {
+    fetch("/api/admin/dashboard?period=30d")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { needsAction?: { missingInvoices: number } } | null) => setMissing(d?.needsAction?.missingInvoices ?? 0))
+      .catch(() => setMissing(0));
+  }, [data]);
 
   useEffect(() => {
     load();
@@ -102,123 +106,78 @@ export default function AdminInvoicesPage() {
     URL.revokeObjectURL(url);
   };
 
+  const tiles = [
+    { label: "Invoices", value: String(data?.totals.count ?? 0), note: missing ? `${missing} orders still missing` : "All paid orders have one" },
+    { label: "Taxable value", value: formatInr(data?.totals.taxable ?? 0), note: "Before GST" },
+    { label: "GST collected", value: formatInr(data?.totals.tax ?? 0), note: "Included in price" },
+    { label: "Invoice total", value: formatInr(data?.totals.total ?? 0), note: "Matches paid orders" },
+  ];
+  const label = "flex flex-col gap-1 text-xs font-bold text-inkSoft";
+
   return (
-    <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-marcellus text-3xl text-maroonDeep">Tax invoices</h1>
-        <div className="flex gap-2">
-          <button type="button" className={btn} onClick={exportCsv} disabled={!data || data.invoices.length === 0}>
-            Export CSV
-          </button>
-          <button type="button" className={btn} onClick={backfill} disabled={busy}>
-            {busy ? "Working..." : "Create missing invoices"}
-          </button>
-        </div>
-      </div>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Invoices & GST"
+        subtitle="Tax invoices for paid orders"
+        actions={
+          <>
+            <button type="button" onClick={exportCsv} disabled={!data} className={btnGhost}>Export CSV</button>
+            <button type="button" onClick={backfill} disabled={busy} className={btnPrimary}>
+              {busy ? "Creating..." : missing ? `Create ${missing} missing invoices` : "Create missing invoices"}
+            </button>
+          </>
+        }
+      />
+
+      <section className="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
+        {tiles.map((t) => (
+          <div key={t.label} className={`${cardCls} !p-4`}>
+            <div className="text-[13px] font-bold text-inkSoft">{t.label}</div>
+            <div className="text-[26px] font-extrabold">{t.value}</div>
+            <div className="text-xs font-bold text-inkSoft">{t.note}</div>
+          </div>
+        ))}
+      </section>
 
       <form
-        className="mb-5 flex flex-wrap items-end gap-3"
+        className="flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
           e.preventDefault();
           load();
         }}
       >
-        <label className="flex flex-col gap-1 font-mulish text-xs font-semibold text-inkSoft">
-          Search
-          <input className={inputClass} placeholder="Invoice no, order ID or customer" value={q} onChange={(e) => setQ(e.target.value)} />
+        <label className={`${label} flex-[1_1_260px]`}>Search
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Invoice no, order no or customer" className={`${inputCls} font-normal`} />
         </label>
-        <label className="flex flex-col gap-1 font-mulish text-xs font-semibold text-inkSoft">
-          From
-          <input type="date" className={inputClass} value={from} onChange={(e) => setFrom(e.target.value)} />
-        </label>
-        <label className="flex flex-col gap-1 font-mulish text-xs font-semibold text-inkSoft">
-          To
-          <input type="date" className={inputClass} value={to} onChange={(e) => setTo(e.target.value)} />
-        </label>
-        <button type="submit" className="rounded-card bg-maroon px-4 py-2 font-mulish text-sm font-bold text-ivory shadow-soft hover:bg-maroonDeep">
-          Search
-        </button>
+        <label className={label}>From<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={`${inputCls} font-normal`} /></label>
+        <label className={label}>To<input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={`${inputCls} font-normal`} /></label>
+        <button type="submit" className={btnGhost}>Search</button>
       </form>
 
-      {note && <p className="mb-3 font-mulish text-sm text-inkSoft">{note}</p>}
+      {note && <p role="status" className="text-sm text-inkSoft">{note}</p>}
       {error && <p className="text-sm text-maroon">{error}</p>}
       {!error && !data && <p className="text-sm text-inkSoft">Loading...</p>}
 
-      {data && data.totals.count > 0 && (
-        <div className="mb-4 grid gap-3 sm:grid-cols-4">
-          {[
-            ["Invoices", String(data.totals.count)],
-            ["Taxable value", formatInr(data.totals.taxable)],
-            ["GST collected", formatInr(data.totals.tax)],
-            ["Invoice total", formatInr(data.totals.total)],
-          ].map(([label, value]) => (
-            <div key={label} className="rounded-card border border-line bg-card p-4 shadow-soft">
-              <p className="font-mulish text-[11px] font-semibold uppercase tracking-wide text-inkSoft">{label}</p>
-              <p className="mt-1 font-marcellus text-xl text-maroonDeep">{value}</p>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {data && data.invoices.length === 0 && (
-        <p className="font-mulish text-sm text-inkSoft">
-          No invoices found. An invoice is created automatically when an order is paid. For orders paid before this
-          feature existed, use <strong>Create missing invoices</strong>.
-        </p>
-      )}
-
-      {data && data.invoices.length > 0 && (
-        <div className="overflow-x-auto rounded-card border border-line bg-card shadow-soft">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b border-line text-xs font-semibold uppercase tracking-wide text-inkSoft">
-                <th className="px-4 py-3">Invoice no</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Order</th>
-                <th className="px-4 py-3">Customer</th>
-                <th className="px-4 py-3">Place of supply</th>
-                <th className="px-4 py-3 text-right">Taxable</th>
-                <th className="px-4 py-3 text-right">GST</th>
-                <th className="px-4 py-3 text-right">Total</th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
+      {data && (
+        <section className={`${cardCls} overflow-x-auto`}>
+          <table className="w-full min-w-[720px] border-separate border-spacing-0 text-sm">
+            <thead><tr>{["Invoice no", "Date", "Order", "Customer", "State and tax type", "Total", "File"].map((h) => <th key={h} scope="col" className={thCls}>{h}</th>)}</tr></thead>
             <tbody>
               {data.invoices.map((i) => (
-                <tr key={i.id} className="border-b border-line last:border-0">
-                  <td className="px-4 py-3 font-mulish text-sm font-bold text-ink">
-                    <Link href={`/admin/invoices/${i.id}`} className="hover:text-maroon hover:underline">
-                      {i.invoiceNumber}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3 font-mulish text-sm text-inkSoft">{fmtDate(i.issuedAt)}</td>
-                  <td className="px-4 py-3 font-mulish text-xs text-inkSoft">
-                    <Link href={`/admin/orders/${i.orderId}`} className="hover:text-maroon hover:underline">
-                      #{i.order.orderNumber}
-                    </Link>
-                    <span className="ml-2 rounded-full bg-ivoryDeep px-2 py-0.5 text-[10px] font-bold">{i.order.status}</span>
-                  </td>
-                  <td className="px-4 py-3 font-mulish text-sm text-ink">{i.buyerName}</td>
-                  <td className="px-4 py-3 font-mulish text-sm text-inkSoft">
-                    {i.placeOfSupply || "-"}
-                    <span className="ml-1 text-[10px]">({i.isInterState ? "IGST" : "CGST+SGST"})</span>
-                  </td>
-                  <td className="px-4 py-3 text-right font-mulish text-sm text-ink">{formatInr(i.taxableValue)}</td>
-                  <td className="px-4 py-3 text-right font-mulish text-sm text-ink">{formatInr(i.taxAmount)}</td>
-                  <td className="px-4 py-3 text-right font-mulish text-sm font-bold text-ink">{formatInr(i.grandTotal)}</td>
-                  <td className="px-4 py-3">
-                    <a
-                      href={`/api/admin/invoices/${i.id}/pdf?download=1`}
-                      className="font-mulish text-xs font-bold text-maroon underline underline-offset-4"
-                    >
-                      PDF
-                    </a>
-                  </td>
+                <tr key={i.id}>
+                  <td className={tdCls}><Link href={`/admin/invoices/${i.id}`} className="font-bold text-maroon hover:underline">{i.invoiceNumber}</Link></td>
+                  <td className={tdCls}>{fmtDate(i.issuedAt)}</td>
+                  <td className={tdCls}>#{i.order.orderNumber}</td>
+                  <td className={tdCls}>{i.buyerName}</td>
+                  <td className={tdCls}>{i.placeOfSupply} · {i.isInterState ? "IGST" : "CGST+SGST"}</td>
+                  <td className={tdCls}>{formatInr(i.grandTotal)}</td>
+                  <td className={tdCls}><Link href={`/admin/invoices/${i.id}`} className="font-bold text-maroon hover:underline">View</Link></td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+          {data.invoices.length === 0 && <p className="pt-3 text-sm text-inkSoft">No invoices found.</p>}
+        </section>
       )}
     </div>
   );

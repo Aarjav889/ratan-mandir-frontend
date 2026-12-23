@@ -46,9 +46,9 @@ export function FormSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-card border border-line bg-card p-6 shadow-soft">
+    <section className="rounded-[14px] border border-line bg-card p-5">
       <div className="mb-5">
-        <h2 className="font-marcellus text-lg text-maroonDeep">{title}</h2>
+        <h2 className="font-marcellus text-xl font-normal text-ink">{title}</h2>
         {description && <p className="mt-1 font-mulish text-xs text-inkSoft">{description}</p>}
       </div>
       <div className="flex flex-col gap-5">{children}</div>
@@ -82,7 +82,7 @@ export function Field({
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+        className="min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
       />
     </label>
   );
@@ -112,7 +112,7 @@ export default function ProductFormFields({
             value={values.description}
             onChange={(e) => onChange({ description: e.target.value })}
             rows={4}
-            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+            className="min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
           />
         </label>
 
@@ -124,7 +124,7 @@ export default function ProductFormFields({
             rows={4}
             maxLength={2000}
             placeholder="Shown in the “How to Wear” tab on the product page"
-            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+            className="min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
           />
           <span className="font-mulish text-xs text-inkSoft">Leave blank to use the default text for this category.</span>
         </label>
@@ -134,7 +134,7 @@ export default function ProductFormFields({
           <select
             value={values.categoryType}
             onChange={(e) => onChange({ categoryType: e.target.value })}
-            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+            className="min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
           >
             {CATEGORY_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -203,7 +203,7 @@ export default function ProductFormFields({
             rows={5}
             maxLength={4000}
             placeholder="One benefit per line, or a short paragraph"
-            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+            className="min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
           />
         </label>
 
@@ -220,7 +220,7 @@ export default function ProductFormFields({
             rows={3}
             maxLength={4000}
             placeholder="Lab name, certificate number, what it verifies..."
-            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+            className="min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
           />
         </label>
 

@@ -3,7 +3,7 @@ const STYLES: Record<string, string> = {
   PAID: "bg-[#FDEBD3] text-[#8A4308]",
   SHIPPED: "bg-[#DCE8F7] text-[#1F4A80]",
   DELIVERED: "bg-[#DCF0E2] text-[#1C5E34]",
-  CANCELLED: "bg-[#F6DADA] text-[#8A1C1C]",
+  CANCELLED: "bg-[#F7DDDD] text-[#8C161C]",
 };
 
 export const ORDER_STATUS_LABEL: Record<string, string> = {

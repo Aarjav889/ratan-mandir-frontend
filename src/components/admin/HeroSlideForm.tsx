@@ -19,7 +19,7 @@ interface FormState {
 const EMPTY: FormState = { isActive: true, desktopImageUrl: "", mobileImageUrl: "", altText: "", linkHref: "" };
 
 const inputClass =
-  "w-full rounded-card border border-line bg-card px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold";
+  "w-full min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold";
 
 export default function HeroSlideForm({ slideId }: { slideId?: string }) {
   const router = useRouter();
@@ -107,7 +107,7 @@ export default function HeroSlideForm({ slideId }: { slideId?: string }) {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <section className="flex flex-col gap-4 rounded-card border border-line bg-card p-5 shadow-soft">
+      <section className="flex flex-col gap-4 rounded-[14px] border border-line bg-card p-5">
         <h2 className="font-marcellus text-lg text-ink">Banner pictures</h2>
         <p className="font-mulish text-xs text-inkSoft">
           Design the heading, text and button <strong>inside the picture</strong> — the site shows the picture exactly as
@@ -144,7 +144,7 @@ export default function HeroSlideForm({ slideId }: { slideId?: string }) {
         </label>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-card border border-line bg-card p-5 shadow-soft">
+      <section className="flex flex-col gap-4 rounded-[14px] border border-line bg-card p-5">
         <h2 className="font-marcellus text-lg text-ink">Button link</h2>
         <p className="font-mulish text-xs text-inkSoft">
           Clicking anywhere on the banner (including the button in your picture) opens this page.
@@ -175,7 +175,7 @@ export default function HeroSlideForm({ slideId }: { slideId?: string }) {
           type="button"
           onClick={save}
           disabled={saving}
-          className="rounded-card bg-maroon px-6 py-2.5 font-mulish text-sm font-bold text-ivory shadow-soft transition-colors hover:bg-maroonDeep disabled:opacity-60"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-maroon px-[18px] text-sm font-extrabold text-ivory transition-colors hover:bg-maroonDeep disabled:opacity-60"
         >
           {saving ? "Saving..." : slideId ? "Save changes" : "Add banner"}
         </button>

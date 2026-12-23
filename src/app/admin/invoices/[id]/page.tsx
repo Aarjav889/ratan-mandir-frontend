@@ -47,7 +47,7 @@ interface InvoiceData {
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-card border border-line bg-card p-5 shadow-soft">
+    <div className="rounded-[14px] border border-line bg-card p-5">
       <h2 className="mb-2 font-mulish text-xs font-bold uppercase tracking-wide text-inkSoft">{title}</h2>
       <div className="font-mulish text-sm leading-relaxed text-ink">{children}</div>
     </div>
@@ -100,7 +100,7 @@ export default function AdminInvoiceDetailPage() {
           </a>
           <a
             href={`/api/admin/invoices/${invoice.id}/pdf?download=1`}
-            className="rounded-card bg-maroon px-4 py-2 font-mulish text-sm font-bold text-ivory shadow-soft hover:bg-maroonDeep"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-maroon px-[18px] text-sm font-extrabold text-ivory hover:bg-maroonDeep"
           >
             Download PDF
           </a>
@@ -144,7 +144,7 @@ export default function AdminInvoiceDetailPage() {
         </Block>
       </div>
 
-      <div className="mb-5 overflow-x-auto rounded-card border border-line bg-card shadow-soft">
+      <div className="mb-5 overflow-x-auto rounded-[14px] border border-line bg-card">
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-line text-xs font-semibold uppercase tracking-wide text-inkSoft">
@@ -177,7 +177,7 @@ export default function AdminInvoiceDetailPage() {
         </table>
       </div>
 
-      <div className="ml-auto max-w-sm rounded-card border border-line bg-card p-5 shadow-soft font-mulish text-sm text-ink">
+      <div className="ml-auto max-w-sm rounded-[14px] border border-line bg-card p-5 font-mulish text-sm text-ink">
         {[
           ["Subtotal", d.totals.subtotal],
           ["Discount", d.totals.discount],

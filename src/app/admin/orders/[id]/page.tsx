@@ -86,7 +86,7 @@ export default function AdminOrderDetailPage() {
           {order.invoice ? (
             <Link
               href={`/admin/invoices/${order.invoice.id}`}
-              className="rounded-card border border-gold/60 bg-card px-3 py-1.5 font-mulish text-xs font-bold text-maroon hover:border-gold"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-gold bg-card px-4 text-sm font-extrabold text-maroon hover:border-gold"
             >
               Tax invoice {order.invoice.invoiceNumber}
             </Link>
@@ -97,7 +97,7 @@ export default function AdminOrderDetailPage() {
               type="button"
               onClick={generateInvoice}
               disabled={generating}
-              className="rounded-card border border-gold/60 bg-card px-3 py-1.5 font-mulish text-xs font-bold text-maroon hover:border-gold disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-gold bg-card px-4 text-sm font-extrabold text-maroon hover:border-gold disabled:opacity-60"
             >
               {generating ? "Creating..." : "Create tax invoice"}
             </button>
@@ -114,8 +114,8 @@ export default function AdminOrderDetailPage() {
 
       <div className="grid max-w-4xl gap-6 md:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-6">
-          <section className="rounded-card border border-line bg-card p-6 shadow-soft">
-            <h2 className="mb-4 font-marcellus text-lg text-maroonDeep">Items</h2>
+          <section className="rounded-[14px] border border-line bg-card p-5">
+            <h2 className="mb-4 font-marcellus text-xl font-normal text-ink">Items</h2>
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-line text-xs font-semibold uppercase tracking-wide text-inkSoft">
@@ -161,8 +161,8 @@ export default function AdminOrderDetailPage() {
           </section>
 
           {order.shippingAddress && (
-            <section className="rounded-card border border-line bg-card p-6 shadow-soft">
-              <h2 className="mb-4 font-marcellus text-lg text-maroonDeep">Shipping Address</h2>
+            <section className="rounded-[14px] border border-line bg-card p-5">
+              <h2 className="mb-4 font-marcellus text-xl font-normal text-ink">Shipping Address</h2>
               <p className="font-mulish text-sm text-ink">
                 {order.shippingAddress.line1}
                 {order.shippingAddress.line2 && <>, {order.shippingAddress.line2}</>}
@@ -176,13 +176,13 @@ export default function AdminOrderDetailPage() {
         </div>
 
         <div className="flex flex-col gap-6">
-          <section className="rounded-card border border-line bg-card p-6 shadow-soft">
-            <h2 className="mb-4 font-marcellus text-lg text-maroonDeep">Status</h2>
+          <section className="rounded-[14px] border border-line bg-card p-5">
+            <h2 className="mb-4 font-marcellus text-xl font-normal text-ink">Status</h2>
             <OrderStatusSelect orderId={order.id} status={order.status} />
           </section>
 
-          <section className="rounded-card border border-line bg-card p-6 shadow-soft">
-            <h2 className="mb-4 font-marcellus text-lg text-maroonDeep">Customer</h2>
+          <section className="rounded-[14px] border border-line bg-card p-5">
+            <h2 className="mb-4 font-marcellus text-xl font-normal text-ink">Customer</h2>
             {order.customer ? (
               <div className="font-mulish text-sm text-ink">
                 <p>{order.customer.name}</p>
@@ -194,8 +194,8 @@ export default function AdminOrderDetailPage() {
             )}
           </section>
 
-          <section className="rounded-card border border-line bg-card p-6 shadow-soft">
-            <h2 className="mb-4 font-marcellus text-lg text-maroonDeep">Payment</h2>
+          <section className="rounded-[14px] border border-line bg-card p-5">
+            <h2 className="mb-4 font-marcellus text-xl font-normal text-ink">Payment</h2>
             <div className="flex flex-col gap-1 font-mulish text-xs text-inkSoft">
               <p>Razorpay Order: {order.razorpayOrderId ?? "—"}</p>
               <p>Razorpay Payment: {order.razorpayPaymentId ?? "—"}</p>

@@ -51,7 +51,7 @@ const TYPES: { value: CouponType; title: string; help: string }[] = [
 const numOrNull = (v: string) => (v.trim() ? Number(v) : null);
 
 const inputClass =
-  "rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold";
+  "min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold";
 
 export default function CouponForm({
   initial,

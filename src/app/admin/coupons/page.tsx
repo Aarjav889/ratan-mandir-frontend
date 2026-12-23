@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import CouponActiveToggle from "@/components/admin/CouponActiveToggle";
+import PageHeader from "@/components/admin/PageHeader";
+import { btnPrimary, cardCls, pillBase, pillTone, tdCls, thCls } from "@/components/admin/ui";
 import { formatInr } from "@/lib/format";
 
 function offerText(c: CouponView): string {
@@ -30,6 +32,9 @@ interface CouponView {
   isActive: boolean;
   expiresAt: string | null;
   createdAt: string;
+  usedCount: number;
+  discountGiven: number;
+  salesWithCoupon: number;
 }
 
 export default function AdminCouponsPage() {
@@ -46,76 +51,62 @@ export default function AdminCouponsPage() {
       .catch((err) => setError(err instanceof Error ? err.message : "Something went wrong."));
   }, []);
 
+  const now = Date.now();
+  const list = coupons ?? [];
+  const ended = (c: CouponView) => !!c.expiresAt && new Date(c.expiresAt).getTime() < now;
+  const live = list.filter((c) => c.isActive && !ended(c));
+  const endsThisWeek = live.filter((c) => c.expiresAt && new Date(c.expiresAt).getTime() < now + 7 * 86400000).length;
+  const tiles = [
+    { label: "Active coupons", value: String(live.length), note: `${endsThisWeek} ends this week` },
+    { label: "Times used", value: String(list.reduce((s, c) => s + c.usedCount, 0)), note: "Paid orders" },
+    { label: "Discount given", value: formatInr(list.reduce((s, c) => s + c.discountGiven, 0)), note: "All time" },
+    { label: "Sales with coupons", value: formatInr(list.reduce((s, c) => s + c.salesWithCoupon, 0)), note: "All time" },
+  ];
+
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="font-marcellus text-3xl text-maroonDeep">Coupons</h1>
-        <Link
-          href="/admin/coupons/new"
-          className="rounded-card bg-maroon px-4 py-2 font-mulish text-sm font-bold text-ivory shadow-soft transition-colors hover:bg-maroonDeep"
-        >
-          + Add Coupon
-        </Link>
-      </div>
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Coupons" subtitle="Offers and how well they work" actions={<Link href="/admin/coupons/new" className={btnPrimary}>+ Add coupon</Link>} />
+
+      <section className="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
+        {tiles.map((t) => (
+          <div key={t.label} className={`${cardCls} !p-4`}>
+            <div className="text-[13px] font-bold text-inkSoft">{t.label}</div>
+            <div className="text-[26px] font-extrabold">{t.value}</div>
+            <div className="text-xs font-bold text-inkSoft">{t.note}</div>
+          </div>
+        ))}
+      </section>
 
       {error && <p className="text-sm text-maroon">{error}</p>}
       {!error && coupons === null && <p className="text-sm text-inkSoft">Loading...</p>}
-      {coupons && coupons.length === 0 && (
-        <p className="font-mulish text-sm text-inkSoft">No coupons yet — create one to offer a discount code.</p>
-      )}
 
-      {coupons && coupons.length > 0 && (
-        <div className="overflow-x-auto rounded-card border border-line bg-card shadow-soft">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b border-line text-xs font-semibold uppercase tracking-wide text-inkSoft">
-                <th className="px-4 py-3">Code</th>
-                <th className="px-4 py-3">Offer</th>
-                <th className="px-4 py-3">Min. Order</th>
-                <th className="px-4 py-3">Expires</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
+      {coupons && (
+        <section className={`${cardCls} overflow-x-auto`}>
+          <table className="w-full min-w-[720px] border-separate border-spacing-0 text-sm">
+            <thead><tr>{["Code", "Offer", "Minimum order", "Ends", "Used", "Status", "Action"].map((h) => <th key={h} scope="col" className={thCls}>{h}</th>)}</tr></thead>
             <tbody>
-              {coupons.map((coupon) => (
-                <tr key={coupon.id} className="border-b border-line last:border-0">
-                  <td className="px-4 py-3">
-                    <span className="font-mulish text-sm font-bold text-ink">{coupon.code}</span>
-                    {coupon.description && (
-                      <p className="mt-0.5 font-mulish text-xs text-inkSoft">{coupon.description}</p>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 font-mulish text-sm text-ink">
-                    {offerText(coupon)}
-                    <p className="mt-0.5 text-xs text-inkSoft">
-                      {coupon.productIds.length + coupon.categories.length === 0
-                        ? "Whole cart"
-                        : `${coupon.productIds.length} product(s), ${coupon.categories.length} categor${coupon.categories.length === 1 ? "y" : "ies"}`}
-                    </p>
-                  </td>
-                  <td className="px-4 py-3 font-mulish text-sm text-inkSoft">
-                    {coupon.minOrderValue ? formatInr(coupon.minOrderValue) : "—"}
-                  </td>
-                  <td className="px-4 py-3 font-mulish text-sm text-inkSoft">
-                    {coupon.expiresAt ? new Date(coupon.expiresAt).toLocaleDateString("en-IN") : "Never"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <CouponActiveToggle couponId={coupon.id} isActive={coupon.isActive} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/admin/coupons/${coupon.id}/edit`}
-                      className="font-mulish text-xs font-bold text-maroon underline underline-offset-4 hover:text-maroonDeep"
-                    >
-                      Edit
-                    </Link>
-                  </td>
-                </tr>
-              ))}
+              {coupons.map((c) => {
+                const isEnded = ended(c);
+                return (
+                  <tr key={c.id}>
+                    <td className={tdCls}><strong>{c.code}</strong></td>
+                    <td className={tdCls}>{offerText(c)}</td>
+                    <td className={tdCls}>{c.minOrderValue ? formatInr(c.minOrderValue) : "—"}</td>
+                    <td className={tdCls}>{c.expiresAt ? new Date(c.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "Never"}</td>
+                    <td className={tdCls}>{c.usedCount}</td>
+                    <td className={tdCls}>
+                      {isEnded ? <span className={`${pillBase} ${pillTone.grey}`}>Ended</span> : (
+                        <span className="inline-flex items-center gap-2"><span className={`${pillBase} ${c.isActive ? pillTone.green : pillTone.grey}`}>{c.isActive ? "Active" : "Paused"}</span><CouponActiveToggle couponId={c.id} isActive={c.isActive} /></span>
+                      )}
+                    </td>
+                    <td className={tdCls}><Link href={`/admin/coupons/${c.id}/edit`} className="font-bold text-maroon hover:underline">Edit</Link></td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
-        </div>
+          {coupons.length === 0 && <p className="pt-3 text-sm text-inkSoft">No coupons yet.</p>}
+        </section>
       )}
     </div>
   );

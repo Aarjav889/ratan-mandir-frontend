@@ -8,11 +8,11 @@ import { BANNER_SIZES } from "@/lib/bannerSizes";
 import type { AnnouncementDto, CategoryBannerDto, HeroSlideDto } from "@/types/api";
 
 const inputClass =
-  "w-full rounded-card border border-line bg-card px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold";
+  "w-full min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold";
 const primaryBtn =
-  "rounded-card bg-maroon px-4 py-2 font-mulish text-sm font-bold text-ivory shadow-soft transition-colors hover:bg-maroonDeep disabled:opacity-60";
+  "inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-maroon px-[18px] text-sm font-extrabold text-ivory transition-colors hover:bg-maroonDeep disabled:opacity-60";
 const ghostBtn =
-  "rounded-card border border-gold/60 bg-card px-3 py-1.5 font-mulish text-xs font-semibold text-maroon transition-colors hover:border-gold disabled:opacity-40";
+  "inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-gold bg-card px-4 text-sm font-extrabold text-maroon transition-colors hover:border-gold disabled:opacity-40";
 
 const CATEGORY_LABELS: Record<string, string> = {
   rudraksha: "Rudraksha",
@@ -114,7 +114,7 @@ function HeroSection() {
 
       <div className="flex flex-col gap-3">
         {slides?.map((slide, i) => (
-          <div key={slide.id} className="flex flex-wrap items-center gap-4 rounded-card border border-line bg-card p-3 shadow-soft">
+          <div key={slide.id} className="flex flex-wrap items-center gap-4 rounded-card border border-line bg-card p-3">
             <div className="flex flex-col gap-1">
               <button type="button" className={ghostBtn} disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up">
                 ↑
@@ -216,7 +216,7 @@ function CategoryRow({
   };
 
   return (
-    <div className="rounded-card border border-line bg-card shadow-soft">
+    <div className="rounded-[14px] border border-line bg-card">
       <div className="flex flex-wrap items-center gap-4 p-3">
         <div className="h-12 w-32 shrink-0 overflow-hidden rounded-card border border-line bg-ivoryDeep">
           {banner && (
@@ -369,7 +369,7 @@ function AnnouncementSection() {
       <p className="mb-3 font-mulish text-xs text-inkSoft">
         The dark strip at the very top of the site. Up to 5 short messages (120 characters each).
       </p>
-      <div className="flex max-w-2xl flex-col gap-3 rounded-card border border-line bg-card p-4 shadow-soft">
+      <div className="flex max-w-2xl flex-col gap-3 rounded-card border border-line bg-card p-4">
         <label className="flex items-center gap-2 font-mulish text-sm text-ink">
           <input type="checkbox" checked={data.enabled} onChange={(e) => setData({ ...data, enabled: e.target.checked })} />
           Show the announcement bar
