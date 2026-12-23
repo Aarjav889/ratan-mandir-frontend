@@ -8,14 +8,15 @@ export interface ProductTabsContent {
   howToWear: string;
   howToWearLabel?: string;
   certificate: string;
+  certificateImageUrl?: string;
 }
 
 export default function ProductTabs({ content }: { content: ProductTabsContent }) {
-  const [activeTab, setActiveTab] = useState<keyof Omit<ProductTabsContent, "howToWearLabel">>(
+  const [activeTab, setActiveTab] = useState<keyof Omit<ProductTabsContent, "howToWearLabel" | "certificateImageUrl">>(
     "description"
   );
 
-  const tabLabels: { key: keyof Omit<ProductTabsContent, "howToWearLabel">; label: string }[] = [
+  const tabLabels: { key: keyof Omit<ProductTabsContent, "howToWearLabel" | "certificateImageUrl">; label: string }[] = [
     { key: "description", label: "Description" },
     { key: "benefits", label: "Benefits" },
     { key: "howToWear", label: content.howToWearLabel ?? "How to Wear" },
@@ -41,7 +42,11 @@ export default function ProductTabs({ content }: { content: ProductTabsContent }
         ))}
       </div>
       <div className="p-6">
-        <p className="font-mulish text-sm leading-relaxed text-ink">{content[activeTab]}</p>
+        <p className="whitespace-pre-line font-mulish text-sm leading-relaxed text-ink">{content[activeTab]}</p>
+        {activeTab === "certificate" && content.certificateImageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={content.certificateImageUrl} alt="Authenticity certificate" className="mt-4 max-h-96 rounded-card border border-line" />
+        )}
       </div>
     </div>
   );

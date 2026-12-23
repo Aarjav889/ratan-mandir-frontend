@@ -1,12 +1,11 @@
-// Placeholder number — replace with the real business WhatsApp number
-// before launch (same convention as the [PHONE NUMBER] placeholder in Footer).
-const WHATSAPP_NUMBER = "910000000000";
+import { whatsappHref } from "@/lib/contact";
+
 const WHATSAPP_MESSAGE = "Hi Ratan Mandir, I'd like some help choosing a product.";
 
 export default function WhatsAppButton() {
   return (
     <a
-      href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`}
+      href={whatsappHref(WHATSAPP_MESSAGE)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

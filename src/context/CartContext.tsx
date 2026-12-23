@@ -21,6 +21,8 @@ export interface CartItem {
   // so carts saved before this field existed still load fine.
   mrp?: number | null;
   qty: number;
+  // "Get Siddh product" (Pran Pratishtha) add-on; price already includes it.
+  siddh?: boolean;
   image: string;
   slug: string;
 }
@@ -28,8 +30,8 @@ export interface CartItem {
 interface CartContextValue {
   items: CartItem[];
   addItem: (item: Omit<CartItem, "qty">, qty?: number) => void;
-  removeItem: (productId: string, variantId: string | null) => void;
-  updateQty: (productId: string, variantId: string | null, qty: number) => void;
+  removeItem: (productId: string, variantId: string | null, siddh?: boolean) => void;
+  updateQty: (productId: string, variantId: string | null, qty: number, siddh?: boolean) => void;
   clearCart: () => void;
   subtotal: number;
   itemCount: number;
@@ -39,8 +41,8 @@ const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 const STORAGE_KEY = "ratan-mandir-cart";
 
-function lineKey(productId: string, variantId: string | null) {
-  return `${productId}::${variantId ?? "default"}`;
+export function lineKey(productId: string, variantId: string | null, siddh?: boolean) {
+  return `${productId}::${variantId ?? "default"}${siddh ? "::siddh" : ""}`;
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -77,11 +79,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback((item: Omit<CartItem, "qty">, qty: number = 1) => {
     setItems((prev) => {
-      const key = lineKey(item.productId, item.variantId);
-      const existing = prev.find((line) => lineKey(line.productId, line.variantId) === key);
+      const key = lineKey(item.productId, item.variantId, item.siddh);
+      const existing = prev.find((line) => lineKey(line.productId, line.variantId, line.siddh) === key);
       if (existing) {
         return prev.map((line) =>
-          lineKey(line.productId, line.variantId) === key
+          lineKey(line.productId, line.variantId, line.siddh) === key
             ? { ...line, qty: line.qty + qty }
             : line
         );
@@ -90,17 +92,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const removeItem = useCallback((productId: string, variantId: string | null) => {
+  const removeItem = useCallback((productId: string, variantId: string | null, siddh?: boolean) => {
     setItems((prev) =>
-      prev.filter((line) => lineKey(line.productId, line.variantId) !== lineKey(productId, variantId))
+      prev.filter((line) => lineKey(line.productId, line.variantId, line.siddh) !== lineKey(productId, variantId, siddh))
     );
   }, []);
 
-  const updateQty = useCallback((productId: string, variantId: string | null, qty: number) => {
+  const updateQty = useCallback((productId: string, variantId: string | null, qty: number, siddh?: boolean) => {
     setItems((prev) =>
       prev
         .map((line) =>
-          lineKey(line.productId, line.variantId) === lineKey(productId, variantId)
+          lineKey(line.productId, line.variantId, line.siddh) === lineKey(productId, variantId, siddh)
             ? { ...line, qty: Math.max(1, qty) }
             : line
         )

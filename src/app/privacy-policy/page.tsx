@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <LegalPageLayout title="Privacy Policy" lastUpdated="5 October 2026">
+    <LegalPageLayout title="Privacy Policy" lastUpdated="23 December 2026">
       <P>
         Ratan Mandir (&ldquo;Ratan Mandir&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;,
         &ldquo;our&rdquo;) respects the privacy of individuals who access, browse, communicate
@@ -88,6 +88,21 @@ export default function PrivacyPolicyPage() {
           passwords and similar authentication credentials are not intended to be collected or
           stored by Ratan Mandir unless expressly stated otherwise in connection with a
           particular service.
+        </P>
+        <SubHeading>2.4 Login and Verification Information</SubHeading>
+        <P>
+          Customers log in with a one-time code instead of a password. When you ask for a
+          code, we process the mobile number or email address you enter, a hashed copy of the
+          code, the time the code was sent, the number of attempts made, and the IP address of
+          the request. We use this only to verify that you control that mobile number or email
+          address, to sign you in, to link a second login method to your account on your
+          request, and to prevent abuse of the login service.
+        </P>
+        <P>
+          Codes are sent to your mobile number through WhatsApp, or to your email address.
+          Code records are kept for a limited period for security and abuse-prevention
+          purposes. A mobile number or email address you verify may be used as your login
+          identifier for your account.
         </P>
       </Section>
 
@@ -228,6 +243,13 @@ export default function PrivacyPolicyPage() {
           Such service providers may process personal data on our behalf for purposes such as
           hosting, payment processing, shipping, communications, analytics, security, technical
           maintenance, customer support and other operational requirements.
+        </P>
+        <P>
+          For login, one-time codes are delivered through the WhatsApp Business Platform
+          (operated by Meta) to your mobile number, and through a transactional email provider
+          (Sender) to your email address. These providers receive the recipient number or
+          address and the message content needed to deliver the code, and handle that
+          information under their own terms and privacy policies.
         </P>
         <P>
           The use of such providers does not constitute a sale of customer information merely

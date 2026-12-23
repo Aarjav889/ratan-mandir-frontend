@@ -25,18 +25,6 @@ export default async function MukhiPickerPage() {
     <>
       <CategoryBanner slug={"rudraksha"} />
       <div className="container-page py-12">
-      <nav className="mb-6 font-mulish text-xs text-inkSoft" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-maroon">
-          Home
-        </Link>
-        <span className="mx-2">/</span>
-        <Link href="/shop/rudraksha" className="hover:text-maroon">
-          Rudraksha
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">Shop by Mukhi</span>
-      </nav>
-
       <div className="mb-10 max-w-2xl">
         <h1 className="font-marcellus text-3xl text-maroonDeep">1–18 Mukhi Rudraksha (Nepali)</h1>
         <p className="mt-2 font-mulish text-sm leading-relaxed text-inkSoft">

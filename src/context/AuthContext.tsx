@@ -12,20 +12,20 @@ import {
 export interface Customer {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
+  loginPhone: string | null;
 }
+
+export type OtpChannel = "whatsapp" | "email";
 
 interface AuthContextValue {
   customer: Customer | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  signup: (name: string, email: string, phone: string, password: string) => Promise<void>;
-  forgotPassword: (
-    email: string,
-    phone: string,
-    newPassword: string,
-    confirmPassword: string
-  ) => Promise<void>;
+  sendOtp: (channel: OtpChannel, identifier: string) => Promise<{ resendAfter: number }>;
+  verifyOtp: (channel: OtpChannel, identifier: string, code: string, name?: string) => Promise<void>;
+  /** Logged in: add or change the other login method. */
+  linkSendOtp: (channel: OtpChannel, identifier: string) => Promise<{ resendAfter: number }>;
+  linkVerifyOtp: (channel: OtpChannel, identifier: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -48,51 +48,63 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setIsLoading(false));
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const res = await fetch("/api/account/login", {
+  const post = async (url: string, payload: unknown, fallback: string) => {
+    const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify(payload),
     });
-    if (!res.ok) await parseJsonError(res, "Could not log in.");
-    const data: { customer: Customer } = await res.json();
+    if (!res.ok) await parseJsonError(res, fallback);
+    return res.json();
+  };
+
+  const sendOtp = useCallback(
+    (channel: OtpChannel, identifier: string): Promise<{ resendAfter: number }> =>
+      post("/api/account/send-otp", { channel, identifier }, "Could not send the code."),
+    []
+  );
+
+  const verifyOtp = useCallback(
+    async (channel: OtpChannel, identifier: string, code: string, name?: string) => {
+      const data: { customer: Customer } = await post(
+        "/api/account/verify-otp",
+        { channel, identifier, code, name },
+        "Could not verify the code."
+      );
+      setCustomer(data.customer);
+    },
+    []
+  );
+
+  const linkSendOtp = useCallback(
+    (channel: OtpChannel, identifier: string): Promise<{ resendAfter: number }> =>
+      post("/api/account/link/send-otp", { channel, identifier }, "Could not send the code."),
+    []
+  );
+
+  const linkVerifyOtp = useCallback(async (channel: OtpChannel, identifier: string, code: string) => {
+    const data: { customer: Customer } = await post(
+      "/api/account/link/verify-otp",
+      { channel, identifier, code },
+      "Could not verify the code."
+    );
     setCustomer(data.customer);
   }, []);
-
-  const signup = useCallback(
-    async (name: string, email: string, phone: string, password: string) => {
-      const res = await fetch("/api/account/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, phone, password }),
-      });
-      if (!res.ok) await parseJsonError(res, "Could not sign up.");
-      const data: { customer: Customer } = await res.json();
-      setCustomer(data.customer);
-    },
-    []
-  );
-
-  const forgotPassword = useCallback(
-    async (email: string, phone: string, newPassword: string, confirmPassword: string) => {
-      const res = await fetch("/api/account/forgot-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, phone, newPassword, confirmPassword }),
-      });
-      if (!res.ok) await parseJsonError(res, "Could not reset password.");
-      const data: { customer: Customer } = await res.json();
-      setCustomer(data.customer);
-    },
-    []
-  );
 
   const logout = useCallback(async () => {
     await fetch("/api/account/logout", { method: "POST" });
     setCustomer(null);
   }, []);
 
-  const value: AuthContextValue = { customer, isLoading, login, signup, forgotPassword, logout };
+  const value: AuthContextValue = {
+    customer,
+    isLoading,
+    sendOtp,
+    verifyOtp,
+    linkSendOtp,
+    linkVerifyOtp,
+    logout,
+  };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -86,7 +86,7 @@ export function CouponProvider({ children }: { children: ReactNode }) {
   }, [coupon, hydrated]);
 
   const payloadItems = useMemo(
-    () => items.map((i) => ({ productId: i.productId, variantId: i.variantId, quantity: i.qty })),
+    () => items.map((i) => ({ productId: i.productId, variantId: i.variantId, quantity: i.qty, siddh: i.siddh ?? false })),
     [items]
   );
 

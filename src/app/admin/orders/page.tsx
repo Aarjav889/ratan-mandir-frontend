@@ -11,7 +11,7 @@ interface OrderView {
   status: "PENDING" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED";
   totalAmount: string;
   createdAt: string;
-  customer: { name: string; email: string } | null;
+  customer: { name: string; email: string | null } | null;
   items: { id: string; quantity: number; product: { name: string } }[];
 }
 
@@ -67,7 +67,7 @@ export default function AdminOrdersPage() {
                     {order.customer ? (
                       <div>
                         <div className="text-ink">{order.customer.name}</div>
-                        <div className="text-xs text-inkSoft">{order.customer.email}</div>
+                        <div className="text-xs text-inkSoft">{order.customer.email ?? ""}</div>
                       </div>
                     ) : (
                       <span className="text-inkSoft">Guest</span>

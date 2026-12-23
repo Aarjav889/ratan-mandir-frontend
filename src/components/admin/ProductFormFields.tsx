@@ -3,6 +3,7 @@
 import type { ChangeEvent } from "react";
 import ImageRowEditor, { type ImageRow } from "@/components/admin/ImageRowEditor";
 import { ALLOWED_LABEL, IMAGE_RULES } from "@/lib/imageRules";
+import { PURPOSE_TAXONOMY } from "@/lib/purposeTaxonomy";
 
 const CATEGORY_OPTIONS: { value: string; label: string }[] = [
   { value: "RUDRAKSHA", label: "Rudraksha" },
@@ -25,6 +26,11 @@ export interface ProductFormValues {
   hsnCode: string;
   howToWear: string;
   gstRate: string;
+  benefits: string;
+  certificateInfo: string;
+  certificateImageUrl: string;
+  isCertified: boolean;
+  seeks: string[];
   isBestseller: boolean;
   isActive: boolean;
   images: ImageRow[];
@@ -185,6 +191,69 @@ export default function ProductFormFields({
               This product will be hidden from listings, search and its own page until you switch this back on.
             </p>
           )}
+        </div>
+      </FormSection>
+
+      <FormSection title="Benefits & Certificate" description="Shown in the Benefits and Certificate tabs on the product page. Leave blank to use the default text for the category.">
+        <label className="flex flex-col gap-1.5">
+          <span className="font-mulish text-xs font-semibold text-inkSoft">Benefits (optional)</span>
+          <textarea
+            value={values.benefits}
+            onChange={(e) => onChange({ benefits: e.target.value })}
+            rows={5}
+            maxLength={4000}
+            placeholder="One benefit per line, or a short paragraph"
+            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+          />
+        </label>
+
+        <label className="flex items-center gap-2 font-mulish text-sm text-ink">
+          <input type="checkbox" checked={values.isCertified} onChange={(e) => onChange({ isCertified: e.target.checked })} />
+          This product comes with a lab authenticity certificate
+        </label>
+
+        <label className="flex flex-col gap-1.5">
+          <span className="font-mulish text-xs font-semibold text-inkSoft">Certificate details (optional)</span>
+          <textarea
+            value={values.certificateInfo}
+            onChange={(e) => onChange({ certificateInfo: e.target.value })}
+            rows={3}
+            maxLength={4000}
+            placeholder="Lab name, certificate number, what it verifies..."
+            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+          />
+        </label>
+
+        <div>
+          <span className="mb-1.5 block font-mulish text-xs font-semibold text-inkSoft">Certificate image (optional)</span>
+          <ImageRowEditor
+            value={{ url: values.certificateImageUrl, altText: "Certificate" }}
+            onChange={(next) => onChange({ certificateImageUrl: next.url })}
+            onRemove={() => onChange({ certificateImageUrl: "" })}
+            removeDisabled={!values.certificateImageUrl}
+            isMain={false}
+          />
+        </div>
+      </FormSection>
+
+      <FormSection title="Choose What You Seek" description="Tick every purpose this product suits. Customers can then filter products by what they seek.">
+        <div className="grid gap-2 sm:grid-cols-2">
+          {PURPOSE_TAXONOMY.map((purpose) => (
+            <label key={purpose.slug} className="flex items-center gap-2 font-mulish text-sm text-ink">
+              <input
+                type="checkbox"
+                checked={values.seeks.includes(purpose.slug)}
+                onChange={(e) =>
+                  onChange({
+                    seeks: e.target.checked
+                      ? [...values.seeks, purpose.slug]
+                      : values.seeks.filter((s) => s !== purpose.slug),
+                  })
+                }
+              />
+              {purpose.label}
+            </label>
+          ))}
         </div>
       </FormSection>
 

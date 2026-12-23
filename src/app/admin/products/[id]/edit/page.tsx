@@ -19,6 +19,11 @@ interface ProductDetail {
   hsnCode: string | null;
   howToWear: string | null;
   gstRate: string;
+  benefits: string | null;
+  certificateInfo: string | null;
+  certificateImageUrl: string | null;
+  isCertified: boolean;
+  seeks: string[];
   isBestseller: boolean;
   isActive: boolean;
   images: { url: string; altText: string }[];
@@ -59,6 +64,11 @@ export default function EditProductPage() {
           hsnCode: p.hsnCode ?? "",
           howToWear: p.howToWear ?? "",
           gstRate: String(Number(p.gstRate)),
+          benefits: p.benefits ?? "",
+          certificateInfo: p.certificateInfo ?? "",
+          certificateImageUrl: p.certificateImageUrl ?? "",
+          isCertified: p.isCertified,
+          seeks: p.seeks ?? [],
           isBestseller: p.isBestseller,
           isActive: p.isActive,
           images: p.images,
@@ -106,6 +116,11 @@ export default function EditProductPage() {
           hsnCode: values.hsnCode.trim() || null,
           howToWear: values.howToWear.trim() || null,
           gstRate: values.gstRate.trim() ? Number(values.gstRate) : 3,
+          benefits: values.benefits.trim() || null,
+          certificateInfo: values.certificateInfo.trim() || null,
+          certificateImageUrl: values.certificateImageUrl.trim() || null,
+          isCertified: values.isCertified,
+          seeks: values.seeks,
           isBestseller: values.isBestseller,
           isActive: values.isActive,
           images: values.images.map((img) => ({ url: img.url.trim(), altText: img.altText.trim() })),

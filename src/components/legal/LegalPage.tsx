@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 
 // Shared chrome for the legal/policy pages (Privacy, Terms, Shipping,
 // Replacement, Cancellation & Refund) so each page file only has to carry
@@ -15,14 +14,6 @@ export function LegalPageLayout({
 }) {
   return (
     <div className="container-page py-12">
-      <nav className="mb-6 font-mulish text-xs text-inkSoft" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-maroon">
-          Home
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{title}</span>
-      </nav>
-
       <h1 className="font-marcellus text-3xl text-maroonDeep">{title}</h1>
       <p className="mt-2 font-mulish text-xs text-inkSoft">Last Updated: {lastUpdated}</p>
 

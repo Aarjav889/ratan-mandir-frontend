@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductGallery from "@/components/ProductGallery";
@@ -124,6 +123,9 @@ function buildTabContent(product: {
   mukhiNumber: number | null;
   gemstoneName: string | null;
   howToWear?: string | null;
+  benefits?: string | null;
+  certificateInfo?: string | null;
+  certificateImageUrl?: string | null;
   origin: string | null;
   isCertified: boolean;
 }) {
@@ -131,10 +133,13 @@ function buildTabContent(product: {
 
   return {
     description: product.description,
-    benefits: copy.benefits(product),
+    benefits: product.benefits?.trim() || copy.benefits(product),
     howToWear: product.howToWear?.trim() || copy.howToWear,
     howToWearLabel: copy.howToWearLabel,
-    certificate: product.isCertified
+    certificateImageUrl: product.certificateImageUrl?.trim() || undefined,
+    certificate: product.certificateInfo?.trim()
+      ? product.certificateInfo.trim()
+      : product.isCertified
       ? `This product ships with a lab authenticity certificate confirming ${copy.certLabel}. Certificate numbers and lab partner details will be listed per product ahead of launch.`
       : "Certification details for this product will be added ahead of launch.",
   };
@@ -237,18 +242,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <nav className="mb-8 font-mulish text-xs text-inkSoft" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-maroon">
-          Home
-        </Link>
-        <span className="mx-2">/</span>
-        <Link href={categoryCrumb.href} className="hover:text-maroon">
-          {categoryCrumb.name}
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{product.name}</span>
-      </nav>
-
       <div className="grid min-w-0 gap-12 lg:grid-cols-2">
         <ProductGallery images={galleryImages} />
 

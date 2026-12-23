@@ -28,7 +28,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-card border border-line bg-card shadow-soft transition-shadow hover:shadow-lg"
+      className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-card shadow-soft transition-shadow hover:shadow-lg"
     >
       <div className="relative aspect-square w-full overflow-hidden bg-ivoryDeep">
         {image ? (
@@ -81,10 +81,13 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="font-marcellus text-base text-ink">{product.name}</h3>
+        <h3 className="line-clamp-2 min-h-[2.75rem] font-marcellus text-base leading-snug text-ink">
+          {product.name}
+        </h3>
 
-        {!!product.rating && (
-          <div className="flex items-center gap-1.5">
+        <div className="flex h-4 items-center gap-1.5">
+          {!!product.rating && (
+            <>
             <div className="flex gap-0.5" aria-hidden="true">
               {Array.from({ length: 5 }).map((_, i) => (
                 <span
@@ -98,8 +101,9 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
             {!!product.reviewCount && (
               <span className="font-mulish text-[11px] text-inkSoft">({product.reviewCount})</span>
             )}
-          </div>
-        )}
+            </>
+          )}
+        </div>
 
         <div className="mt-auto flex items-baseline gap-2">
           <span className="font-mulish text-lg font-extrabold text-maroon">

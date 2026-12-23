@@ -80,7 +80,7 @@ export default function CartDrawer() {
               <div className="flex flex-col divide-y divide-line">
                 {items.map((item) => (
                   <div
-                    key={`${item.productId}::${item.variantId ?? "default"}`}
+                    key={`${item.productId}::${item.variantId ?? "default"}${item.siddh ? "::siddh" : ""}`}
                     className="flex gap-3 px-5 py-4"
                   >
                     <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-card border border-line bg-ivoryDeep">
@@ -97,6 +97,7 @@ export default function CartDrawer() {
                       {item.variantLabel && (
                         <p className="mt-0.5 font-mulish text-xs text-inkSoft">{item.variantLabel}</p>
                       )}
+                      {item.siddh && <p className="mt-0.5 font-mulish text-xs text-saffronDeep">+ Siddh (Pran Pratishtha)</p>}
                       <p className="mt-1 flex items-baseline gap-2 font-mulish text-sm">
                         <span className="font-bold text-maroon">{formatInr(item.price)}</span>
                         {!!item.mrp && item.mrp > item.price && (
@@ -107,7 +108,7 @@ export default function CartDrawer() {
                         <div className="flex items-center rounded-card border border-line">
                           <button
                             type="button"
-                            onClick={() => updateQty(item.productId, item.variantId, item.qty - 1)}
+                            onClick={() => updateQty(item.productId, item.variantId, item.qty - 1, item.siddh)}
                             className="px-2.5 py-1 font-mulish text-sm text-ink hover:text-maroon"
                             aria-label="Decrease quantity"
                           >
@@ -118,7 +119,7 @@ export default function CartDrawer() {
                           </span>
                           <button
                             type="button"
-                            onClick={() => updateQty(item.productId, item.variantId, item.qty + 1)}
+                            onClick={() => updateQty(item.productId, item.variantId, item.qty + 1, item.siddh)}
                             className="px-2.5 py-1 font-mulish text-sm text-ink hover:text-maroon"
                             aria-label="Increase quantity"
                           >
@@ -127,7 +128,7 @@ export default function CartDrawer() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => removeItem(item.productId, item.variantId)}
+                          onClick={() => removeItem(item.productId, item.variantId, item.siddh)}
                           className="font-mulish text-xs font-semibold text-inkSoft underline underline-offset-4 hover:text-maroon"
                         >
                           Remove

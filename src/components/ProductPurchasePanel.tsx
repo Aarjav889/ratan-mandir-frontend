@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { formatInr } from "@/lib/format";
 import DeliveryEstimate from "@/components/DeliveryEstimate";
+import { SIDDH_FEE } from "@/lib/contact";
 
 export interface PurchaseVariant {
   id: string;
@@ -39,6 +40,8 @@ export default function ProductPurchasePanel({
     variants.length > 0 ? variants[0].id : null
   );
   const [qty, setQty] = useState(1);
+  // "Get Siddh product" (Pran Pratishtha) — on by default for every product.
+  const [siddh, setSiddh] = useState(true);
   const [justAdded, setJustAdded] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const ctaRef = useRef<HTMLDivElement>(null);
@@ -61,7 +64,7 @@ export default function ProductPurchasePanel({
     [variants, selectedVariantId]
   );
 
-  const activePrice = selectedVariant?.price ?? basePrice;
+  const activePrice = (selectedVariant?.price ?? basePrice) + (siddh ? SIDDH_FEE : 0);
   const outOfStock = selectedVariant !== null && selectedVariant.stock === 0;
   const maxQty = selectedVariant ? Math.max(selectedVariant.stock, 1) : 99;
 
@@ -78,6 +81,7 @@ export default function ProductPurchasePanel({
         name: productName,
         variantLabel: selectedVariant?.label ?? null,
         price: activePrice,
+        siddh,
         mrp,
         image,
         slug: productSlug,
@@ -163,6 +167,20 @@ export default function ProductPurchasePanel({
           </button>
         </div>
       </div>
+
+      <label className="flex cursor-pointer items-start gap-3 rounded-card border border-gold/50 bg-ivoryDeep p-3">
+        <input
+          type="checkbox"
+          checked={siddh}
+          onChange={(e) => setSiddh(e.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-maroon"
+        />
+        <span className="font-mulish text-sm text-ink">
+          <span className="font-bold">Get Siddh product</span> — Pran Pratishtha (energisation) &nbsp;
+          <span className="font-bold text-maroon">+{formatInr(SIDDH_FEE)}</span>
+          <span className="block text-xs text-inkSoft">Charged per piece. Untick if you don&apos;t want it.</span>
+        </span>
+      </label>
 
       <DeliveryEstimate />
 

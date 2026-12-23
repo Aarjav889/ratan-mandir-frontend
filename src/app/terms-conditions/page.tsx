@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function TermsConditionsPage() {
   return (
-    <LegalPageLayout title="Terms & Conditions" lastUpdated="5 October 2026">
+    <LegalPageLayout title="Terms & Conditions" lastUpdated="23 December 2026">
       <P>
         These Terms &amp; Conditions (&ldquo;Terms&rdquo;) govern access to and use of the Ratan
         Mandir website, together with the purchase of products offered through the website.
@@ -68,6 +68,22 @@ export default function TermsConditionsPage() {
             "Take other appropriate measures reasonably necessary to protect the business and its customers.",
           ]}
         />
+        <P>
+          Customer accounts are accessed with a one-time code sent to the mobile number
+          (through WhatsApp) or the email address linked to the account. Customers must use
+          only a mobile number or email address that they own or are authorised to use, and
+          must not share a one-time code with anyone. Anyone who holds a valid code for a
+          linked mobile number or email address will be able to access the related account, so
+          customers are responsible for keeping those channels secure.
+        </P>
+        <P>
+          Ratan Mandir may limit the number of codes that can be requested, and may delay or
+          refuse sending codes where misuse is suspected. Delivery of codes depends on third-party
+          services such as WhatsApp and email providers, and Ratan Mandir is not responsible for
+          delays or failures outside its reasonable control. A customer who has lost access to
+          their registered mobile number or email address can contact Ratan Mandir for help
+          with the account, subject to identity verification.
+        </P>
       </Section>
 
       <Section number="3" heading="Product Descriptions and Natural Variations">
