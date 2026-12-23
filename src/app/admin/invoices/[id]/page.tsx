@@ -81,7 +81,7 @@ export default function AdminInvoiceDetailPage() {
           <Link href="/admin/invoices" className="font-mulish text-xs text-inkSoft hover:text-maroon">
             ← All invoices
           </Link>
-          <h1 className="font-marcellus text-2xl text-maroonDeep">{d.invoiceNumber}</h1>
+          <h1 className="font-marcellus text-3xl text-maroonDeep">{d.invoiceNumber}</h1>
           <p className="font-mulish text-xs text-inkSoft">
             Issued {new Date(d.issuedAt).toLocaleString("en-IN")} ·{" "}
             <Link href={`/admin/orders/${d.orderId}`} className="underline hover:text-maroon">

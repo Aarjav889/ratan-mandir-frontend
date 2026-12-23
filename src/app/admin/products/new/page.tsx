@@ -101,7 +101,7 @@ export default function NewProductPage() {
 
   return (
     <div>
-      <h1 className="mb-6 font-marcellus text-2xl text-maroonDeep">Add Product</h1>
+      <h1 className="mb-6 font-marcellus text-3xl text-maroonDeep">Add Product</h1>
 
       <div className="flex max-w-3xl flex-col gap-6">
         <ProductFormFields values={values} onChange={patch} />

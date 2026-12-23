@@ -31,7 +31,7 @@ export default function AdminOrdersPage() {
 
   return (
     <div>
-      <h1 className="mb-6 font-marcellus text-2xl text-maroonDeep">Orders</h1>
+      <h1 className="mb-6 font-marcellus text-3xl text-maroonDeep">Orders</h1>
 
       {error && <p className="text-sm text-maroon">{error}</p>}
       {!error && orders === null && <p className="text-sm text-inkSoft">Loading...</p>}

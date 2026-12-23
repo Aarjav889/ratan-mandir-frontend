@@ -49,7 +49,7 @@ export default function AdminCouponsPage() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="font-marcellus text-2xl text-maroonDeep">Coupons</h1>
+        <h1 className="font-marcellus text-3xl text-maroonDeep">Coupons</h1>
         <Link
           href="/admin/coupons/new"
           className="rounded-card bg-maroon px-4 py-2 font-mulish text-sm font-bold text-ivory shadow-soft transition-colors hover:bg-maroonDeep"

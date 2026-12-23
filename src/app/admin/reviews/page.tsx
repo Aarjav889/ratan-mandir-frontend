@@ -42,7 +42,7 @@ export default function AdminReviewsPage() {
 
   return (
     <div>
-      <h1 className="mb-6 font-marcellus text-2xl text-maroonDeep">Reviews</h1>
+      <h1 className="mb-6 font-marcellus text-3xl text-maroonDeep">Reviews</h1>
 
       {error && <p className="mb-4 text-sm text-maroon">{error}</p>}
       {!error && reviews === null && <p className="text-sm text-inkSoft">Loading...</p>}

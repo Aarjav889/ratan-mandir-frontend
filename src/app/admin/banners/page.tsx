@@ -407,7 +407,7 @@ function AnnouncementSection() {
 export default function AdminBannersPage() {
   return (
     <div>
-      <h1 className="mb-6 font-marcellus text-2xl text-maroonDeep">Banners</h1>
+      <h1 className="mb-6 font-marcellus text-3xl text-maroonDeep">Banners</h1>
       <HeroSection />
       <CategorySection />
       <AnnouncementSection />

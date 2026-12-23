@@ -78,7 +78,7 @@ export default function AdminProductsPage() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-marcellus text-2xl text-maroonDeep">Products &amp; Inventory</h1>
+        <h1 className="font-marcellus text-3xl text-maroonDeep">Products &amp; Inventory</h1>
         <Link
           href="/admin/products/new"
           className="rounded-card bg-maroon px-4 py-2 font-mulish text-sm font-bold text-ivory shadow-soft transition-colors hover:bg-maroonDeep"

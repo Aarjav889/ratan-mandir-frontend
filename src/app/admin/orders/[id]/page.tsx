@@ -72,7 +72,7 @@ export default function AdminOrderDetailPage() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="font-marcellus text-2xl text-maroonDeep">Order #{order.orderNumber}</h1>
+          <h1 className="font-marcellus text-3xl text-maroonDeep">Order #{order.orderNumber}</h1>
           <p className="mt-1 font-mulish text-xs text-inkSoft">
             Placed{" "}
             {new Date(order.createdAt).toLocaleDateString("en-IN", {

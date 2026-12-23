@@ -82,7 +82,7 @@ export default function AdminCustomersPage() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="font-marcellus text-2xl text-maroonDeep">Customers</h1>
+        <h1 className="font-marcellus text-3xl text-maroonDeep">Customers</h1>
         <input
           placeholder="Search name, email or phone..."
           value={query}

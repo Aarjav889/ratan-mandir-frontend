@@ -105,7 +105,7 @@ export default function AdminInvoicesPage() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-marcellus text-2xl text-maroonDeep">Tax invoices</h1>
+        <h1 className="font-marcellus text-3xl text-maroonDeep">Tax invoices</h1>
         <div className="flex gap-2">
           <button type="button" className={btn} onClick={exportCsv} disabled={!data || data.invoices.length === 0}>
             Export CSV

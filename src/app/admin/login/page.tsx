@@ -43,7 +43,7 @@ export default function AdminLoginPage() {
         onSubmit={(e) => e.preventDefault()}
       >
         <Logo size={72} className="mx-auto" />
-        <h1 className="font-marcellus text-2xl text-maroonDeep">Admin Login</h1>
+        <h1 className="font-marcellus text-3xl text-maroonDeep">Admin Login</h1>
 
         <label className="flex flex-col gap-1.5">
           <span className="font-mulish text-xs font-semibold text-inkSoft">Email</span>

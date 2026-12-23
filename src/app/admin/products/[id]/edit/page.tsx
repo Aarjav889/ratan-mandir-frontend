@@ -159,7 +159,7 @@ export default function EditProductPage() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="font-marcellus text-2xl text-maroonDeep">Edit Product</h1>
+        <h1 className="font-marcellus text-3xl text-maroonDeep">Edit Product</h1>
         <button
           type="button"
           onClick={() => router.push("/admin/products")}
