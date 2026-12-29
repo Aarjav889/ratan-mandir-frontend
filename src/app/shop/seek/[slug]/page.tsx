@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { apiGetOrNull } from "@/lib/api";
 import type { ProductCardData } from "@/components/ProductCard";
-import ProductCard from "@/components/ProductCard";
+import ProductGrid from "@/components/shop/ProductGrid";
+import ListingToolbar from "@/components/shop/ListingToolbar";
+import EmptyListing from "@/components/shop/EmptyListing";
 import { PURPOSE_TAXONOMY } from "@/lib/purposeTaxonomy";
 
 export const revalidate = 0;
@@ -30,12 +32,12 @@ export default async function SeekPage({ params }: SeekPageProps) {
         <p className="mt-2 max-w-2xl font-mulish text-sm text-inkSoft">{purpose.shortCopy}</p>
       </div>
 
-      <div className="scrollbar-hide mb-8 flex gap-2 overflow-x-auto pb-1">
+      <div className="scrollbar-hide -mx-5 mb-6 flex snap-x gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:justify-center md:overflow-visible md:px-0">
         {PURPOSE_TAXONOMY.map((p) => (
           <Link
             key={p.slug}
             href={`/shop/seek/${p.slug}`}
-            className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 font-mulish text-xs font-semibold transition-colors ${
+            className={`flex min-h-[44px] shrink-0 snap-start items-center whitespace-nowrap rounded-full border px-4 font-mulish text-sm font-semibold transition-colors ${
               p.slug === purpose.slug ? "border-maroon bg-maroon text-ivory" : "border-line bg-card text-ink hover:border-gold"
             }`}
           >
@@ -45,13 +47,12 @@ export default async function SeekPage({ params }: SeekPageProps) {
       </div>
 
       {products.length > 0 ? (
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.productId} product={product} />
-          ))}
-        </div>
+        <>
+          <ListingToolbar />
+          <ProductGrid products={products} />
+        </>
       ) : (
-        <p className="font-mulish text-sm text-inkSoft">No products are listed under {purpose.label} yet. Check back soon.</p>
+        <EmptyListing label={purpose.label} />
       )}
     </div>
   );

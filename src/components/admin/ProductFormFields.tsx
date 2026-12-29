@@ -195,6 +195,7 @@ export default function ProductFormFields({
               <label className={`${labelCls} flex-[1_1_200px]`}>
                 Category
                 <select value={categoryValue} onChange={(e) => onCategoryChange(e.target.value)} className={`${inputCls} w-full font-normal`}>
+                  {categoryValue === "" && <option value="" disabled>Choose a category…</option>}
                   {CATEGORY_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
                   {customCats.map((c) => <option key={c.id} value={`custom:${c.id}`}>{c.name}</option>)}
                   {isCustom && !customCats.some((c) => c.id === values.customCategoryId) && (

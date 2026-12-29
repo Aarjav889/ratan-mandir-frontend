@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { formatInr } from "@/lib/format";
 import DeliveryEstimate from "@/components/DeliveryEstimate";
+import ProductHighlights from "@/components/ProductHighlights";
 import { SIDDH_FEE } from "@/lib/contact";
 
 export interface PurchaseVariant {
@@ -40,8 +41,8 @@ export default function ProductPurchasePanel({
     variants.length > 0 ? variants[0].id : null
   );
   const [qty, setQty] = useState(1);
-  // "Get Siddh product" (Pran Pratishtha) — on by default for every product.
-  const [siddh, setSiddh] = useState(true);
+  // "Get Siddh product" (Pran Pratishtha) — off by default; the customer opts in (+SIDDH_FEE).
+  const [siddh, setSiddh] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const ctaRef = useRef<HTMLDivElement>(null);
@@ -107,6 +108,8 @@ export default function ProductPurchasePanel({
           <span className="font-mulish text-lg text-inkSoft line-through">{formatInr(mrp)}</span>
         )}
       </div>
+
+      <ProductHighlights />
 
       {variants.length > 0 && (
         <div>

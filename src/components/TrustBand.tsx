@@ -4,12 +4,12 @@ const TRUST_CARDS = [
   {
     title: "Verified at the Source",
     detail:
-      "We work directly with growers and cutters in Nepal, Indonesia and Ceylon, skipping unreliable middle chains.",
+      "We work directly with growers and cutters at the source, skipping unreliable middle chains. Each product page shows its own origin.",
   },
   {
     title: "Certified, Not Just Claimed",
     detail:
-      "Every product ships with an independent lab authenticity certificate, so you can verify what you receive.",
+      "Every single piece ships with its own individual certificate, not a batch certificate, so you can verify exactly what you receive.",
   },
   {
     title: "Guided by Tradition",

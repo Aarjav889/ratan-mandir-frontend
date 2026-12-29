@@ -21,6 +21,8 @@ export interface ProductCardData {
 export default function ProductCard({ product }: { product: ProductCardData }) {
   const image = product.images[0];
   const basePrice = Number(product.basePrice);
+  // Same price the product page opens with (first variant, if any), never the Siddh add-on.
+  const shownPrice = product.defaultVariant?.price ?? basePrice;
   const mrp = product.mrp ? Number(product.mrp) : null;
   const discountPct = mrp && mrp > basePrice ? Math.round(((mrp - basePrice) / mrp) * 100) : null;
   const roundedRating = product.rating ? Math.round(product.rating) : 0;
@@ -71,7 +73,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
               slug: product.slug,
               name: product.name,
               image: image?.url ?? "",
-              price: basePrice,
+              price: shownPrice,
               mrp,
               defaultVariant: product.defaultVariant,
               variantCount: product.variantCount ?? (product.defaultVariant ? 1 : 0),
@@ -105,9 +107,13 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
           )}
         </div>
 
+        <p className="font-mulish text-[10px] font-bold uppercase tracking-wide text-saffronDeep sm:text-[11px]">
+          ✓ Individual Certificate
+        </p>
+
         <div className="mt-auto flex items-baseline gap-2">
           <span className="font-mulish text-lg font-extrabold text-maroon">
-            {formatInr(product.basePrice)}
+            {formatInr(shownPrice)}
           </span>
           {product.mrp && (
             <span className="font-mulish text-sm text-inkSoft line-through">

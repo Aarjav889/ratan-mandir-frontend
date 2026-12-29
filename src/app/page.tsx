@@ -93,14 +93,12 @@ export default async function HomePage() {
         <div className="grid items-center gap-10 rounded-card border border-line bg-card p-10 shadow-soft md:grid-cols-2">
           <div>
             <h2 className="font-marcellus text-3xl text-maroonDeep">
-              Every Piece, Certified for Authenticity
+              An Individual Certificate for Every Piece
             </h2>
             <p className="mt-4 font-mulish text-sm leading-relaxed text-inkSoft">
-              Ratan Mandir products are independently lab-tested and certified — for
-              Rudraksha, this verifies mukhi count and natural origin; for energy stones, this
-              verifies that the stone is natural and untreated. Certificate numbers and
-              lab partner details will be listed here and on individual product pages
-              ahead of launch.
+              Every Ratan Mandir piece comes with its own individual certificate — one for
+              every piece, not a batch certificate. For Rudraksha it confirms mukhi count and
+              natural origin; for energy stones, that the stone is natural and untreated.
             </p>
           </div>
           <div className="flex justify-center">

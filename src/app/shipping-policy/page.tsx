@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DELIVERY_RANGE_TEXT } from "@/lib/siteConfig";
 import { LegalPageLayout, Section, SubHeading, P, List } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
@@ -30,8 +31,8 @@ export default function ShippingPolicyPage() {
 
       <Section number="2" heading="Delivery Timeline">
         <P>
-          Once an order has been dispatched, the expected delivery timeline is generally 3–5
-          business days.
+          Including order processing, the expected delivery timeline is generally{" "}
+          {DELIVERY_RANGE_TEXT} from the day the order is placed.
         </P>
         <P>
           Delivery timelines may vary depending on the customer&apos;s location, pincode, courier

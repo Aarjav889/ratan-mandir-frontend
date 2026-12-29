@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     template: "%s | Ratan Mandir",
   },
   description:
-    "Ratan Mandir offers lab-certified, authentic Rudraksha beads, malas and energy stones sourced directly from Nepal, Indonesia and Ceylon.",
+    "Ratan Mandir offers lab-certified, authentic Rudraksha beads, malas and energy stones sourced directly from trusted growers, each with its own individual certificate.",
   alternates: { canonical: SITE_URL },
   openGraph: {
     siteName: "Ratan Mandir",

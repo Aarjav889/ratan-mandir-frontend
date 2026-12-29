@@ -1,6 +1,8 @@
-import ProductCard from "@/components/ProductCard";
 import CategoryBanner from "@/components/CategoryBanner";
 import VarietyChipRail from "@/components/shop/VarietyChipRail";
+import ProductGrid from "@/components/shop/ProductGrid";
+import ListingToolbar from "@/components/shop/ListingToolbar";
+import EmptyListing from "@/components/shop/EmptyListing";
 import SeekFilter from "@/components/shop/SeekFilter";
 import type { CustomCategoryPageData } from "@/types/api";
 
@@ -27,16 +29,13 @@ export default function CustomCategoryListing({ data }: { data: CustomCategoryPa
         <SeekFilter available={availableSeeks} layout="row" />
 
         {products.length > 0 ? (
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard key={product.productId} product={product} />
-            ))}
-          </div>
-        ) : (
-          <p className="font-mulish text-sm text-inkSoft">
-            No products are listed under {activeLabel ?? category.name} yet. Check back soon.
-          </p>
-        )}
+            <>
+              <ListingToolbar />
+              <ProductGrid products={products} className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4" />
+            </>
+          ) : (
+            <EmptyListing label={activeLabel ?? category.name} />
+          )}
       </div>
     </>
   );

@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { apiGetOrNull } from "@/lib/api";
 import type { VarietyPageData } from "@/types/api";
-import ProductCard from "@/components/ProductCard";
 import VarietyChipRail from "@/components/shop/VarietyChipRail";
+import ProductGrid from "@/components/shop/ProductGrid";
+import ListingToolbar from "@/components/shop/ListingToolbar";
+import EmptyListing from "@/components/shop/EmptyListing";
 import SeekFilter from "@/components/shop/SeekFilter";
 import CategoryBanner from "@/components/CategoryBanner";
 
@@ -54,16 +56,13 @@ export default async function RudrakshaVarietyPage({ params, searchParams }: Var
       <SeekFilter available={data.availableSeeks} layout="row" />
 
       {products.length > 0 ? (
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.productId} product={product} />
-          ))}
-        </div>
-      ) : (
-        <p className="font-mulish text-sm text-inkSoft">
-          No products are listed under {variety.label} yet. Check back soon.
-        </p>
-      )}
+            <>
+              <ListingToolbar />
+              <ProductGrid products={products} className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4" />
+            </>
+          ) : (
+            <EmptyListing label={variety.label} />
+          )}
       </div>
     </>
   );

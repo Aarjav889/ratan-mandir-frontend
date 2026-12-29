@@ -147,8 +147,8 @@ function buildTabContent(product: {
     certificate: product.certificateInfo?.trim()
       ? product.certificateInfo.trim()
       : product.isCertified
-      ? `This product ships with a lab authenticity certificate confirming ${copy.certLabel}. Certificate numbers and lab partner details will be listed per product ahead of launch.`
-      : "Certification details for this product will be added ahead of launch.",
+      ? `This piece ships with its own individual certificate confirming ${copy.certLabel}.`
+      : "Every Ratan Mandir piece ships with its own individual certificate.",
   };
 }
 

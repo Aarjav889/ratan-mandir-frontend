@@ -4,7 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useCategories } from "@/lib/useCategories";
 import Logo from "@/components/Logo";
-import { whatsappHref } from "@/lib/contact";
+import { BUSINESS_ADDRESS, EMAIL, PHONE, phoneHref, whatsappHref } from "@/lib/contact";
 
 const PAYMENT_METHODS = ["UPI", "Visa", "Mastercard", "Razorpay", "COD"];
 const SOCIAL_LINKS = [
@@ -74,16 +74,19 @@ export default function Footer() {
             Authentic, lab-certified Rudraksha beads, malas and spiritual jewellery — sourced with
             care and shipped with a certificate of authenticity for every piece.
           </p>
-          {/* Placeholders — real business contact details to be supplied by the client. */}
-          <ul className="mt-4 space-y-1 font-mulish text-xs text-ivory/60">
-            <li>[PHONE NUMBER]</li>
-            <li>[EMAIL ADDRESS]</li>
-            <li>[BUSINESS ADDRESS]</li>
-          </ul>
+          {/* Contact details come from lib/contact.ts (env vars); empty ones are not shown. */}
+          {(PHONE || EMAIL || BUSINESS_ADDRESS) && (
+            <ul className="mt-4 space-y-1 font-mulish text-xs text-ivory/60">
+              {PHONE && <li><a href={phoneHref() ?? undefined} className="hover:text-ivory">{PHONE}</a></li>}
+              {EMAIL && <li><a href={`mailto:${EMAIL}`} className="hover:text-ivory">{EMAIL}</a></li>}
+              {BUSINESS_ADDRESS && <li>{BUSINESS_ADDRESS}</li>}
+            </ul>
+          )}
 
           <div className="mt-4 flex items-center gap-3">
+            {whatsappHref() && (
             <a
-              href={whatsappHref()}
+              href={whatsappHref() ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat on WhatsApp"
@@ -93,6 +96,7 @@ export default function Footer() {
                 <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Zm5.8 14.02c-.24.68-1.4 1.3-1.93 1.38-.49.08-1.11.11-1.79-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.37.26-.28.57-.35.76-.35.19 0 .38 0 .55.01.18.01.41-.07.64.49.24.57.81 1.98.88 2.12.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.17-.29.37-.42.5-.14.14-.28.29-.12.57.16.28.71 1.17 1.52 1.9 1.05.94 1.93 1.23 2.21 1.37.28.14.44.12.61-.07.16-.19.7-.81.88-1.09.19-.28.37-.23.62-.14.26.09 1.64.77 1.92.91.28.14.47.21.54.33.07.12.07.68-.17 1.36Z" />
               </svg>
             </a>
+            )}
             {SOCIAL_LINKS.map((social) => (
               <a
                 key={social.label}
