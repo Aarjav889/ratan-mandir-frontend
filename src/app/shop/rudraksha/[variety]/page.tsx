@@ -41,19 +41,20 @@ export default async function RudrakshaVarietyPage({ params, searchParams }: Var
   return (
     <>
       <CategoryBanner slug={"rudraksha"} />
-      <div className="container-page py-12">
-      <div className="mb-10">
+      <div className="container-page pt-4 pb-12">
+      <div className="mb-5">
         <h1 className="font-marcellus text-3xl text-maroonDeep">{variety.label}</h1>
         <p className="mt-2 max-w-2xl font-mulish text-sm text-inkSoft">{variety.description}</p>
       </div>
 
       <VarietyChipRail
+        showAll
         varieties={siblings}
         activeSlug={variety.slug}
         basePath="/shop/rudraksha"
       />
 
-      <SeekFilter available={data.availableSeeks} layout="row" />
+      <SeekFilter />
 
       {products.length > 0 ? (
             <>

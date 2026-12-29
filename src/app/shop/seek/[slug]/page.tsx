@@ -26,18 +26,18 @@ export default async function SeekPage({ params }: SeekPageProps) {
   const products = data?.products ?? [];
 
   return (
-    <div className="container-page py-12">
-      <div className="mb-8">
+    <div className="container-page pt-4 pb-12">
+      <div className="mb-5">
         <h1 className="font-marcellus text-3xl text-maroonDeep">{purpose.label}</h1>
         <p className="mt-2 max-w-2xl font-mulish text-sm text-inkSoft">{purpose.shortCopy}</p>
       </div>
 
-      <div className="scrollbar-hide -mx-5 mb-6 flex snap-x gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:justify-center md:overflow-visible md:px-0">
+      <div className="scrollbar-hide mb-5 flex gap-2 overflow-x-auto pb-1">
         {PURPOSE_TAXONOMY.map((p) => (
           <Link
             key={p.slug}
             href={`/shop/seek/${p.slug}`}
-            className={`flex min-h-[44px] shrink-0 snap-start items-center whitespace-nowrap rounded-full border px-4 font-mulish text-sm font-semibold transition-colors ${
+            className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 font-mulish text-xs font-semibold transition-colors ${
               p.slug === purpose.slug ? "border-maroon bg-maroon text-ivory" : "border-line bg-card text-ink hover:border-gold"
             }`}
           >

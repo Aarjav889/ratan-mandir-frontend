@@ -44,7 +44,7 @@ export const CATEGORY_TAXONOMY: CategoryTaxonomyItem[] = [
     label: "Energy Stones",
     shortCopy: "Crystal wearables for grounding, calm and everyday balance.",
     live: true,
-    href: "/shop/energy-stones/pyrite-wearables",
+    href: "/shop/energy-stones",
     subItems: [
       { label: "Pyrite Wearables", href: "/shop/energy-stones/pyrite-wearables" },
       { label: "Rose Quartz Wearables", href: "/shop/energy-stones/rose-quartz-wearables" },
@@ -67,7 +67,7 @@ export const CATEGORY_TAXONOMY: CategoryTaxonomyItem[] = [
     label: "Karungali",
     shortCopy: "Protective black ebony wood malas, bracelets and combos.",
     live: true,
-    href: "/shop/karungali/karungali-bracelets",
+    href: "/shop/karungali",
     subItems: [
       { label: "Karungali Bracelets", href: "/shop/karungali/karungali-bracelets" },
       { label: "Karungali Malas", href: "/shop/karungali/karungali-malas" },
@@ -80,7 +80,7 @@ export const CATEGORY_TAXONOMY: CategoryTaxonomyItem[] = [
     label: "Vaastu",
     shortCopy: "Divine symbols and energy pieces for home and office.",
     live: true,
-    href: "/shop/vastu/vastu-decor",
+    href: "/shop/vastu",
     subItems: [
       { label: "Pyrite Frames", href: "/shop/vastu/pyrite-frames" },
       { label: "Money Magnet Pyramids", href: "/shop/vastu/money-magnet-pyramids" },
@@ -93,7 +93,7 @@ export const CATEGORY_TAXONOMY: CategoryTaxonomyItem[] = [
     label: "Rashi / Zodiac",
     shortCopy: "Rudraksha and jewellery guidance by birth sign.",
     live: true,
-    href: "/shop/zodiac/zodiac-bracelets",
+    href: "/shop/zodiac",
     subItems: [
       { label: "Zodiac Bands", href: "/shop/zodiac/zodiac-bands" },
       { label: "Zodiac Bracelets", href: "/shop/zodiac/zodiac-bracelets" },
@@ -105,7 +105,7 @@ export const CATEGORY_TAXONOMY: CategoryTaxonomyItem[] = [
     label: "Spiritual Jewellery",
     shortCopy: "Everyday bracelets and necklaces rooted in tradition.",
     live: true,
-    href: "/shop/spiritual-jewellery/spiritual-bracelets",
+    href: "/shop/spiritual-jewellery",
     subItems: [
       { label: "Spiritual Bracelets", href: "/shop/spiritual-jewellery/spiritual-bracelets" },
       { label: "Spiritual Necklaces", href: "/shop/spiritual-jewellery/spiritual-necklaces" },

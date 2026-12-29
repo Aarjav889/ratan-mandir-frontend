@@ -229,3 +229,11 @@ export interface CustomCategoryPageData {
   products: ProductCardData[];
   availableSeeks: string[];
 }
+
+/** GET /catalog/categories/:category — all products of a built-in category. */
+export interface CategoryLandingData {
+  category: { slug: string; label: string };
+  siblings: { slug: string; label: string; description?: string }[];
+  products: import("@/components/ProductCard").ProductCardData[];
+  availableSeeks: string[];
+}
