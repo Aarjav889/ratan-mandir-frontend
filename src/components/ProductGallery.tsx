@@ -1,7 +1,7 @@
 "use client";
 
+import ProductImage from "@/components/ProductImage";
 import { useRef, useState, type MouseEvent, type TouchEvent } from "react";
-import Image from "next/image";
 
 export interface GalleryImage {
   url: string;
@@ -58,21 +58,14 @@ export default function ProductGallery({ images }: { images: GalleryImage[] }) {
         onTouchEnd={handleTouchEnd}
         style={{ touchAction: "pan-y" }}
       >
-        {active ? (
-          <Image
-            src={active.url}
-            alt={active.altText}
-            fill
-            sizes="(min-width: 1024px) 40vw, 90vw"
-            className="object-cover transition-transform duration-200 ease-out md:hover:scale-[2]"
-            style={isZooming ? { transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%` } : undefined}
-            priority
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center font-mulish text-sm text-inkSoft">
-            Product photography coming soon
-          </div>
-        )}
+        <ProductImage
+          src={active?.url}
+          alt={active?.altText ?? "Product photo"}
+          sizes="(min-width: 1024px) 40vw, 90vw"
+          className="object-cover transition-transform duration-200 ease-out md:hover:scale-[2]"
+          style={isZooming ? { transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%` } : undefined}
+          priority
+        />
 
         {images.length > 1 && (
           <>
@@ -115,7 +108,7 @@ export default function ProductGallery({ images }: { images: GalleryImage[] }) {
                 index === activeIndex ? "border-maroon" : "border-line"
               }`}
             >
-              <Image src={image.url} alt={image.altText} fill sizes="80px" className="object-cover" />
+              <ProductImage src={image.url} alt={image.altText} sizes="80px" />
             </button>
           ))}
         </div>

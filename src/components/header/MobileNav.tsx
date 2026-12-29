@@ -1,8 +1,8 @@
 "use client";
 
+import ProductImage from "@/components/ProductImage";
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useCategories } from "@/lib/useCategories";
 import SearchBar from "@/components/header/SearchBar";
 import type { MegaMenuPreview } from "@/types/api";
@@ -93,15 +93,7 @@ export default function MobileNav({
                         {menuPreview[category.slug].map((product) => (
                           <Link key={product.slug} href={`/products/${product.slug}`} onClick={onClose}>
                             <div className="relative aspect-square w-full overflow-hidden rounded-card bg-card">
-                              {product.image ? (
-                                <Image
-                                  src={product.image}
-                                  alt={product.name}
-                                  fill
-                                  sizes="80px"
-                                  className="object-cover"
-                                />
-                              ) : null}
+                              <ProductImage src={product.image} alt={product.name} sizes="80px" />
                             </div>
                           </Link>
                         ))}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import ProductImage from "@/components/ProductImage";
 import { formatInr } from "@/lib/format";
 import ProductCardQuickActions from "@/components/ProductCardQuickActions";
 
@@ -33,26 +33,15 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
       className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-card shadow-soft transition-shadow hover:shadow-lg"
     >
       <div className="relative aspect-square w-full overflow-hidden bg-ivoryDeep">
-        {image ? (
-          // A second hover-swap image was tried here but reverted: these
-          // product photos are pre-composed marketing panels with very
-          // different baked-in text/layout between shots (hero vs.
-          // lifestyle vs. benefits), so swapping between them on hover
-          // made cards in the same row look inconsistent with each other
-          // rather than dynamic. A single consistent image per card reads
-          // as more uniform across a grid.
-          <Image
-            src={image.url}
-            alt={image.altText}
-            fill
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center font-mulish text-xs text-inkSoft">
-            Image coming soon
-          </div>
-        )}
+        {/* A second hover-swap image was tried here but reverted: the photos are
+            pre-composed marketing panels with very different layouts, so one
+            consistent image per card reads as more uniform across a grid. */}
+        <ProductImage
+          src={image?.url}
+          alt={image?.altText ?? product.name}
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+          className="object-cover transition-transform duration-300 group-hover:scale-105"
+        />
         <div className="absolute left-1.5 top-1.5 flex flex-col gap-1 sm:left-3 sm:top-3 sm:gap-1.5">
           {product.badge && (
             <span className="rounded-full bg-maroon px-1.5 py-0.5 font-mulish text-[8px] font-bold uppercase tracking-wide text-ivory sm:px-3 sm:py-1 sm:text-[11px]">

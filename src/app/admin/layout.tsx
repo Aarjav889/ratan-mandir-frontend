@@ -36,6 +36,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/admin/categories", label: "Categories" },
       { href: "/admin/banners", label: "Banners" },
       { href: "/admin/reviews", label: "Reviews" },
+      { href: "/admin/blog", label: "Blog" },
       { href: "/admin/settings", label: "Settings" },
     ],
   },
