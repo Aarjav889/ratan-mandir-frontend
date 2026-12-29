@@ -16,14 +16,28 @@ export default function VarietyChipRail({
   varieties,
   activeSlug,
   basePath,
+  allLabel = "All",
+  showAll = false,
 }: {
   varieties: VarietyChip[];
   activeSlug: string;
   basePath: string;
+  /** Adds a leading "All" chip linking to basePath (active when activeSlug is empty). */
+  showAll?: boolean;
+  allLabel?: string;
 }) {
+  const chipCls = (active: boolean) =>
+    `shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 font-mulish text-xs font-semibold transition-colors ${
+      active ? "border-maroon bg-maroon text-ivory" : "border-line bg-card text-ink hover:border-gold"
+    }`;
   return (
-    <div className="relative mb-8">
+    <div className="relative mb-5">
       <div className="scrollbar-hide flex gap-2 overflow-x-auto pb-1">
+        {showAll && (
+          <Link href={basePath} aria-current={activeSlug === ""} className={chipCls(activeSlug === "")}>
+            {allLabel}
+          </Link>
+        )}
         {varieties.map((v) => (
           <Link
             key={v.slug}

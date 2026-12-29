@@ -22,15 +22,15 @@ export const metadata: Metadata = {
 // is the real "all Rudraksha" landing, with the mukhi picker available in
 // the filter for narrowing down, not applied automatically.
 export default async function AllRudrakshaPage({ searchParams }: { searchParams: { seek?: string } }) {
-  const { products, stockedMukhis, availableSeeks } = await apiGet<{ products: ProductCardData[]; stockedMukhis: number[]; availableSeeks: string[] }>(
+  const { products, stockedMukhis } = await apiGet<{ products: ProductCardData[]; stockedMukhis: number[]; availableSeeks: string[] }>(
     `/catalog/rudraksha${searchParams.seek ? `?seek=${encodeURIComponent(searchParams.seek)}` : ""}`
   );
 
   return (
     <>
       <CategoryBanner slug={"rudraksha"} />
-      <div className="container-page py-12">
-      <div className="mb-10">
+      <div className="container-page pt-4 pb-12">
+      <div className="mb-5">
         <h1 className="font-marcellus text-3xl text-maroonDeep">Rudraksha</h1>
         <p className="mt-2 max-w-2xl font-mulish text-sm text-inkSoft">
           Lab-certified beads, malas and bracelets across every mukhi. Pick a mukhi from the
@@ -38,12 +38,11 @@ export default async function AllRudrakshaPage({ searchParams }: { searchParams:
         </p>
       </div>
 
+      <SeekFilter />
+
       <div className="grid gap-10 md:grid-cols-[220px_1fr]">
         <div>
           <MukhiFilterPanel mukhiNumber={null} stockedMukhis={stockedMukhis} />
-          <div className="mt-6">
-            <SeekFilter available={availableSeeks} />
-          </div>
         </div>
 
         <div>

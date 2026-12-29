@@ -24,8 +24,8 @@ export default async function MukhiPickerPage() {
   return (
     <>
       <CategoryBanner slug={"rudraksha"} />
-      <div className="container-page py-12">
-      <div className="mb-10 max-w-2xl">
+      <div className="container-page pt-4 pb-12">
+      <div className="mb-5 max-w-2xl">
         <h1 className="font-marcellus text-3xl text-maroonDeep">1–18 Mukhi Rudraksha (Nepali)</h1>
         <p className="mt-2 font-mulish text-sm leading-relaxed text-inkSoft">
           Each mukhi carries its own deity and significance in tradition. Pick a number below to

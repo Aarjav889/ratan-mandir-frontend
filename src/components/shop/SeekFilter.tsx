@@ -4,31 +4,17 @@ import { useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PURPOSE_TAXONOMY } from "@/lib/purposeTaxonomy";
 
-// "What you seek": pick any number of purposes (matches ANY). Only purposes that at least one
-// product on the page is mapped to are offered. The selection lives in the URL as ?seek=a,b so
-// the server re-renders the product grid instantly.
-//
-// Phones always get ONE swipeable row of tall chips (no wrapping, no scrollbar, the last chip
-// peeks in from the edge). From md up: layout "stack" = checkbox column (sidebar), "row" =
-// checkbox row, "chips" = the same chips, centred.
-export default function SeekFilter({
-  available = [],
-  layout = "stack",
-}: {
-  available?: string[];
-  layout?: "stack" | "row" | "chips";
-}) {
+// "What do you seek": the same one-row, sliding chip rail (same chip size) as the sub-category
+// chips (VarietyChipRail), on every category page. Pick any number (matches ANY); the choice
+// lives in the URL as ?seek=a,b so the server re-renders the product grid instantly.
+// `available` is accepted for compatibility but the full purpose list is always offered.
+export default function SeekFilter({ available: _available }: { available?: string[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const [pending, startTransition] = useTransition();
 
-  // "chips" (Energy Stones) always offers the full purpose list; other layouts only offer purposes
-  // that at least one product on the page is mapped to.
-  const options = layout === "chips" ? PURPOSE_TAXONOMY : PURPOSE_TAXONOMY.filter((p) => available.includes(p.slug));
-  if (options.length === 0) return null;
-
-  const selected = (params.get("seek") ?? "").split(",").filter((s) => options.some((o) => o.slug === s));
+  const selected = (params.get("seek") ?? "").split(",").filter((s) => PURPOSE_TAXONOMY.some((p) => p.slug === s));
 
   const update = (next: string[]) => {
     const q = new URLSearchParams(params.toString());
@@ -41,39 +27,9 @@ export default function SeekFilter({
   const toggle = (slug: string) =>
     update(selected.includes(slug) ? selected.filter((s) => s !== slug) : [...selected, slug]);
 
-  const chips = (
-    <ul
-      className={`scrollbar-hide -mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1 ${
-        layout === "chips" ? "md:mx-0 md:flex-wrap md:justify-center md:overflow-visible md:px-0" : "md:hidden"
-      }`}
-    >
-      {options.map((p) => {
-        const on = selected.includes(p.slug);
-        return (
-          <li key={p.slug} className="shrink-0 snap-start">
-            <button
-              type="button"
-              onClick={() => toggle(p.slug)}
-              aria-pressed={on}
-              className={`flex min-h-[44px] items-center whitespace-nowrap rounded-full border px-4 font-mulish text-sm font-semibold transition-colors ${
-                on ? "border-maroon bg-maroon text-ivory" : "border-line bg-card text-ink hover:border-gold"
-              }`}
-            >
-              {p.label}
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
-
   return (
-    <fieldset className={`mb-6 ${pending ? "opacity-70" : ""}`}>
-      <legend
-        className={`mb-2 flex w-full items-center justify-between font-mulish text-xs font-bold uppercase tracking-wide text-inkSoft ${
-          layout === "chips" ? "md:justify-center md:gap-4" : ""
-        }`}
-      >
+    <div className={`mb-5 ${pending ? "opacity-70" : ""}`}>
+      <div className="mb-2 flex items-center justify-between font-mulish text-xs font-bold uppercase tracking-wide text-inkSoft">
         What do you seek?
         {selected.length > 0 && (
           <button
@@ -84,27 +40,29 @@ export default function SeekFilter({
             Clear
           </button>
         )}
-      </legend>
-
-      {chips}
-
-      {layout !== "chips" && (
-        <ul className={layout === "row" ? "hidden flex-wrap gap-x-5 gap-y-2 md:flex" : "hidden flex-col gap-2 md:flex"}>
-          {options.map((p) => (
-            <li key={p.slug}>
-              <label className="flex cursor-pointer items-center gap-2 font-mulish text-sm text-ink">
-                <input
-                  type="checkbox"
-                  checked={selected.includes(p.slug)}
-                  onChange={() => toggle(p.slug)}
-                  className="h-4 w-4 cursor-pointer rounded border-line accent-maroon"
-                />
+      </div>
+      <div className="relative">
+        <div className="scrollbar-hide flex gap-2 overflow-x-auto pb-1">
+          {PURPOSE_TAXONOMY.map((p) => {
+            const on = selected.includes(p.slug);
+            return (
+              <button
+                key={p.slug}
+                type="button"
+                onClick={() => toggle(p.slug)}
+                aria-pressed={on}
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 font-mulish text-xs font-semibold transition-colors ${
+                  on ? "border-maroon bg-maroon text-ivory" : "border-line bg-card text-ink hover:border-gold"
+                }`}
+              >
                 {p.label}
-              </label>
-            </li>
-          ))}
-        </ul>
-      )}
-    </fieldset>
+              </button>
+            );
+          })}
+        </div>
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-ivory to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-ivory to-transparent" />
+      </div>
+    </div>
   );
 }
