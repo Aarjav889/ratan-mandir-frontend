@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { apiGetOrNull } from "@/lib/api";
-import type { MukhiInfoDto } from "@/types/api";
+import type { CustomCategoryPageData, MukhiInfoDto } from "@/types/api";
+import CustomCategoryListing from "@/components/shop/CustomCategoryListing";
 import type { ProductCardData } from "@/components/ProductCard";
 import ProductCard from "@/components/ProductCard";
 import SeekFilter from "@/components/shop/SeekFilter";
@@ -26,7 +27,18 @@ interface ShopMukhiPageProps {
 export async function generateMetadata({ params }: ShopMukhiPageProps): Promise<Metadata> {
   const mukhiNumber = parseInt(params.category, 10);
   if (Number.isNaN(mukhiNumber) || mukhiNumber < 1 || mukhiNumber > MAX_MUKHI) {
-    return { title: "Rudraksha — Ratan Mandir" };
+    // Not a mukhi number: maybe an admin-created category.
+    const custom = await apiGetOrNull<CustomCategoryPageData>(`/catalog/custom/${encodeURIComponent(params.category)}`);
+    if (!custom) return { title: "Rudraksha — Ratan Mandir" };
+    const { category } = custom;
+    const title = `${category.name} | Ratan Mandir`;
+    const description = (category.description || `Shop ${category.name} at Ratan Mandir.`).slice(0, 155);
+    return {
+      title,
+      description,
+      alternates: { canonical: `${SITE_URL}/shop/${category.slug}` },
+      openGraph: { title, description, url: `${SITE_URL}/shop/${category.slug}` },
+    };
   }
 
   const data = await apiGetOrNull<MukhiPageData>(`/catalog/mukhi/${mukhiNumber}`);
@@ -58,7 +70,12 @@ export default async function ShopMukhiPage({ params, searchParams }: ShopMukhiP
   const mukhiNumber = parseInt(params.category, 10);
 
   if (Number.isNaN(mukhiNumber) || mukhiNumber < 1 || mukhiNumber > MAX_MUKHI) {
-    notFound();
+    // Not a mukhi number: render an admin-created category, or 404.
+    const custom = await apiGetOrNull<CustomCategoryPageData>(
+      `/catalog/custom/${encodeURIComponent(params.category)}${searchParams?.seek ? `?seek=${encodeURIComponent(searchParams.seek)}` : ""}`
+    );
+    if (!custom) notFound();
+    return <CustomCategoryListing data={custom} />;
   }
 
   const data = await apiGetOrNull<MukhiPageData>(`/catalog/mukhi/${mukhiNumber}${searchParams?.seek ? `?seek=${encodeURIComponent(searchParams.seek)}` : ""}`);

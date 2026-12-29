@@ -9,6 +9,8 @@ const EMPTY_VALUES: ProductFormValues = {
   name: "",
   description: "",
   categoryType: "RUDRAKSHA",
+  customCategoryId: "",
+  subCategoryId: "",
   basePrice: "",
   mrp: "",
   origin: "",
@@ -48,6 +50,10 @@ export default function NewProductPage() {
       setError("Every image needs a URL and alt text (or remove the row).");
       return;
     }
+    if (values.categoryType === "CUSTOM" && !values.customCategoryId) {
+      setError("Please choose a category.");
+      return;
+    }
     if (variants.some((v) => !v.label.trim())) {
       setError("Every variant needs a label (or remove the row).");
       return;
@@ -62,6 +68,8 @@ export default function NewProductPage() {
           name: values.name.trim(),
           description: values.description.trim(),
           categoryType: values.categoryType,
+          customCategoryId: values.categoryType === "CUSTOM" ? values.customCategoryId || null : null,
+          subCategoryId: values.categoryType === "CUSTOM" ? values.subCategoryId || null : null,
           basePrice: Number(values.basePrice),
           mrp: values.mrp.trim() ? Number(values.mrp) : null,
           origin: values.origin.trim() || undefined,

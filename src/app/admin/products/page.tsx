@@ -6,6 +6,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import Panel from "@/components/admin/Panel";
 import { btnGhost, btnPrimary, cardCls, inputCls, pillBase, pillTone, tdCls, thCls } from "@/components/admin/ui";
 import { formatInr } from "@/lib/format";
+import type { AdminCategoryRow } from "@/types/api";
 
 type CategoryType =
   | "RUDRAKSHA"
@@ -15,7 +16,8 @@ type CategoryType =
   | "KARUNGALI"
   | "VASTU"
   | "ZODIAC"
-  | "GIFT_HAMPER";
+  | "GIFT_HAMPER"
+  | "CUSTOM";
 
 const CATEGORY_LABELS: Record<CategoryType, string> = {
   RUDRAKSHA: "Rudraksha",
@@ -26,6 +28,7 @@ const CATEGORY_LABELS: Record<CategoryType, string> = {
   VASTU: "Vastu",
   ZODIAC: "Zodiac",
   GIFT_HAMPER: "Gift hampers",
+  CUSTOM: "Custom",
 };
 
 const PAGE_SIZE = 8;
@@ -41,6 +44,7 @@ interface ProductView {
   id: string;
   name: string;
   categoryType: CategoryType;
+  customCategoryId?: string | null;
   basePrice: string;
   isActive: boolean;
   variants: Variant[];
@@ -50,6 +54,9 @@ interface Row {
   product: ProductView;
   variant: Variant;
 }
+
+const catKey = (c: AdminCategoryRow) => (c.kind === "custom" ? `c:${c.id}` : c.type);
+const productCatKey = (p: ProductView) => (p.categoryType === "CUSTOM" && p.customCategoryId ? `c:${p.customCategoryId}` : p.categoryType);
 
 function stateOf(row: Row, catStatus?: string): { label: string; tone: keyof typeof pillTone; rank: number } {
   if (catStatus === "INACTIVE") return { label: "Category hidden", tone: "grey", rank: 4 };
@@ -64,9 +71,11 @@ export default function AdminProductsPage() {
   const [products, setProducts] = useState<ProductView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<CategoryType | "ALL">("ALL");
+  const [category, setCategory] = useState<string>("ALL");
   const [page, setPage] = useState(0);
+  // Keyed by built-in type, or "c:<id>" for custom categories.
   const [catStatus, setCatStatus] = useState<Record<string, string>>({});
+  const [customNames, setCustomNames] = useState<Record<string, string>>({});
   const [stockDraft, setStockDraft] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -82,10 +91,15 @@ export default function AdminProductsPage() {
   useEffect(() => {
     fetch("/api/admin/categories")
       .then((res) => (res.ok ? res.json() : null))
-      .then((d: { categories: { type: string; status: string }[] } | null) =>
-        setCatStatus(Object.fromEntries((d?.categories ?? []).map((c) => [c.type, c.status])))
-      )
-      .catch(() => setCatStatus({}));
+      .then((d: { categories: AdminCategoryRow[] } | null) => {
+        const list = d?.categories ?? [];
+        setCatStatus(Object.fromEntries(list.map((c) => [catKey(c), c.status])));
+        setCustomNames(Object.fromEntries(list.flatMap((c) => (c.kind === "custom" ? [[c.id, c.name]] : []))));
+      })
+      .catch(() => {
+        setCatStatus({});
+        setCustomNames({});
+      });
   }, []);
 
   const allRows: Row[] = useMemo(
@@ -107,8 +121,8 @@ export default function AdminProductsPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return allRows
-      .filter((r) => (category === "ALL" || r.product.categoryType === category) && (!q || r.product.name.toLowerCase().includes(q)))
-      .sort((a, b) => stateOf(a, catStatus[a.product.categoryType]).rank - stateOf(b, catStatus[b.product.categoryType]).rank || a.variant.stock - b.variant.stock);
+      .filter((r) => (category === "ALL" || productCatKey(r.product) === category) && (!q || r.product.name.toLowerCase().includes(q)))
+      .sort((a, b) => stateOf(a, catStatus[productCatKey(a.product)]).rank - stateOf(b, catStatus[productCatKey(b.product)]).rank || a.variant.stock - b.variant.stock);
   }, [allRows, query, category, catStatus]);
 
   const pageRows = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
@@ -190,7 +204,7 @@ export default function AdminProductsPage() {
       </Panel>
 
       <div className="flex flex-wrap gap-2">
-        {(["ALL", ...Object.keys(CATEGORY_LABELS)] as (CategoryType | "ALL")[]).map((c) => (
+        {["ALL", ...Object.keys(CATEGORY_LABELS).filter((k) => k !== "CUSTOM"), ...Object.keys(customNames).map((id) => `c:${id}`)].map((c) => (
           <button
             key={c}
             type="button"
@@ -198,7 +212,7 @@ export default function AdminProductsPage() {
             onClick={() => { setCategory(c); setPage(0); }}
             className={category === c ? `${btnPrimary} !px-[18px]` : btnGhost}
           >
-            {c === "ALL" ? "All" : CATEGORY_LABELS[c]}
+            {c === "ALL" ? "All" : c.startsWith("c:") ? customNames[c.slice(2)] : CATEGORY_LABELS[c as CategoryType]}
           </button>
         ))}
       </div>
@@ -218,11 +232,11 @@ export default function AdminProductsPage() {
             </thead>
             <tbody>
               {pageRows.map((r) => {
-                const st = stateOf(r, catStatus[r.product.categoryType]);
+                const st = stateOf(r, catStatus[productCatKey(r.product)]);
                 return (
                   <tr key={r.key}>
                     <td className={tdCls}><strong>{r.product.name}</strong><div className="text-xs text-inkSoft">{r.variant.label}</div></td>
-                    <td className={tdCls}>{CATEGORY_LABELS[r.product.categoryType]}</td>
+                    <td className={tdCls}>{r.product.categoryType === "CUSTOM" ? (r.product.customCategoryId && customNames[r.product.customCategoryId]) || CATEGORY_LABELS.CUSTOM : CATEGORY_LABELS[r.product.categoryType]}</td>
                     <td className={tdCls}>
                       <input
                         type="number"

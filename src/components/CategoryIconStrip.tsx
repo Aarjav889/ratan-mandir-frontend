@@ -92,6 +92,16 @@ function GiftIcon() {
   );
 }
 
+// Generic icon for admin-created categories (no per-slug icon exists).
+function GenericIcon() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+    </svg>
+  );
+}
+
 const ICONS: Record<string, () => JSX.Element> = {
   rudraksha: RudrakshaIcon,
   "energy-stones": EnergyStoneIcon,
@@ -109,7 +119,7 @@ export default function CategoryIconStrip() {
       <div className="container-page">
         <div className="scrollbar-hide flex gap-6 overflow-x-auto py-5">
           {categories.map((category) => {
-            const Icon = ICONS[category.slug];
+            const Icon = ICONS[category.slug] ?? GenericIcon;
             return (
               <Link
                 key={category.slug}
@@ -117,7 +127,7 @@ export default function CategoryIconStrip() {
                 className="group flex shrink-0 flex-col items-center gap-2"
               >
                 <span className="flex h-16 w-16 items-center justify-center rounded-full border border-gold/40 bg-ivoryDeep text-maroon transition-colors group-hover:border-gold group-hover:bg-card">
-                  {Icon && <Icon />}
+                  <Icon />
                 </span>
                 <span className="font-mulish text-xs font-semibold text-ink group-hover:text-maroon">
                   {category.label}

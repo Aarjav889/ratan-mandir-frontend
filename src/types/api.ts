@@ -8,7 +8,8 @@ export type CategoryType =
   | "KARUNGALI"
   | "VASTU"
   | "ZODIAC"
-  | "GIFT_HAMPER";
+  | "GIFT_HAMPER"
+  | "CUSTOM";
 
 export interface MenuPreviewProduct {
   slug: string;
@@ -160,4 +161,71 @@ export interface CategoryBannerDto {
 export interface AnnouncementDto {
   enabled: boolean;
   messages: string[];
+}
+
+export type CategoryStatus = "LIVE" | "COMING_SOON" | "INACTIVE";
+
+export interface AdminBuiltInCategory {
+  kind: "builtin";
+  type: string;
+  name: string;
+  description: string;
+  status: CategoryStatus;
+  sortOrder: number;
+  subCategories: number;
+  products: number;
+}
+
+export interface AdminCustomCategoryRow {
+  kind: "custom";
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  status: CategoryStatus;
+  sortOrder: number;
+  subCategories: number;
+  products: number;
+}
+
+export type AdminCategoryRow = AdminBuiltInCategory | AdminCustomCategoryRow;
+
+export interface SubCategoryDto {
+  id: string;
+  slug: string;
+  name: string;
+  status: CategoryStatus;
+  sortOrder: number;
+  products: number;
+}
+
+export interface CustomCategoryDetail {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  status: CategoryStatus;
+  sortOrder: number;
+  products: number;
+  subCategories: SubCategoryDto[];
+}
+
+export interface CategoryStatusResponse {
+  statuses: Record<string, CategoryStatus>;
+  custom: {
+    slug: string;
+    name: string;
+    description: string;
+    status: CategoryStatus;
+    href: string;
+    subItems: { label: string; href: string }[];
+  }[];
+}
+
+export interface CustomCategoryPageData {
+  category: { slug: string; name: string; description: string };
+  subCategories: { slug: string; label: string }[];
+  activeSub: string | null;
+  products: ProductCardData[];
+  availableSeeks: string[];
 }
