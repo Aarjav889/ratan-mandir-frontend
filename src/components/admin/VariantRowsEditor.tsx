@@ -40,21 +40,21 @@ export default function VariantRowsEditor({
             placeholder="e.g. Standard, 8mm"
             value={row.label}
             onChange={(e) => updateRow(i, "label", e.target.value)}
-            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+            className="min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
           />
           <input
             placeholder="Optional"
             type="number"
             value={row.priceOverride}
             onChange={(e) => updateRow(i, "priceOverride", e.target.value)}
-            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+            className="min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
           />
           <input
             placeholder="0"
             type="number"
             value={row.stock}
             onChange={(e) => updateRow(i, "stock", e.target.value)}
-            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+            className="min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
           />
           <button
             type="button"

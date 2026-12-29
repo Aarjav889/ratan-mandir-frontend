@@ -25,9 +25,6 @@ export default function NewCouponPage() {
   };
 
   return (
-    <div>
-      <h1 className="mb-6 font-marcellus text-2xl text-maroonDeep">Add Coupon</h1>
-      <CouponForm isEdit={false} idleLabel="Create Coupon" onSubmit={create} />
-    </div>
+    <CouponForm title="Add coupon" isEdit={false} idleLabel="Save coupon" onSubmit={create} />
   );
 }

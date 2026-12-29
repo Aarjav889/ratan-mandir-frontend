@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Logo from "@/components/Logo";
+import { btnPrimary, inputCls } from "@/components/admin/ui";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -36,46 +36,31 @@ export default function AdminLoginPage() {
     }
   };
 
+  const label = "flex flex-col gap-1.5 text-[13px] font-bold";
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ivory">
+    <div className="flex min-h-screen items-center justify-center bg-maroonDeep p-4">
       <form
-        className="flex w-full max-w-sm flex-col gap-5 rounded-card border border-line bg-card p-8 shadow-soft"
-        onSubmit={(e) => e.preventDefault()}
+        className="flex w-full max-w-[380px] flex-col gap-4 rounded-[14px] border border-line bg-card p-8"
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSubmit();
+        }}
       >
-        <Logo size={72} className="mx-auto" />
-        <h1 className="font-marcellus text-2xl text-maroonDeep">Admin Login</h1>
-
-        <label className="flex flex-col gap-1.5">
-          <span className="font-mulish text-xs font-semibold text-inkSoft">Email</span>
-          <input
-            type="email"
-            autoComplete="username"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
-          />
+        <div>
+          <h1 className="font-marcellus text-[30px] font-normal text-maroonDeep">Ratan Mandir</h1>
+          <div className="text-sm text-inkSoft">Admin login</div>
+        </div>
+        <label className={label}>
+          Email
+          <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputCls} font-normal`} />
         </label>
-
-        <label className="flex flex-col gap-1.5">
-          <span className="font-mulish text-xs font-semibold text-inkSoft">Password</span>
-          <input
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="rounded-card border border-line bg-ivory px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
-          />
+        <label className={label}>
+          Password
+          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputCls} font-normal`} />
         </label>
-
-        {error && <p className="font-mulish text-xs text-maroon">{error}</p>}
-
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={isSubmitting}
-          className="w-full rounded-card bg-maroon px-6 py-3 font-mulish text-sm font-bold text-ivory shadow-soft transition-colors hover:bg-maroonDeep disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isSubmitting ? "Logging in..." : "Log In"}
+        {error && <p role="alert" className="text-xs text-maroon">{error}</p>}
+        <button type="submit" disabled={isSubmitting} className={`${btnPrimary} !h-12 w-full`}>
+          {isSubmitting ? "Logging in..." : "Log in"}
         </button>
       </form>
     </div>

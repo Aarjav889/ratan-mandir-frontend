@@ -86,6 +86,38 @@ export interface DashboardData {
   pendingOrders: number;
   lowStockVariants: number;
   revenue: string;
+  period: DashboardPeriod;
+  stats: Record<"revenue" | "orders" | "avgOrder" | "newCustomers", DashboardStat>;
+  revenueTrend: { current: number[]; previous: number[]; startsAt: string };
+  statusCounts: Record<"DELIVERED" | "SHIPPED" | "PAID" | "PENDING" | "CANCELLED", number>;
+  needsAction: {
+    toShip: number;
+    oldestToShipDays: number;
+    pendingPayments: number;
+    pendingValue: number;
+    lowStock: number;
+    soldOut: number;
+    missingInvoices: number;
+  };
+  salesByCategory: { category: string; total: number }[];
+  bestSellers: { name: string; sold: number; revenue: number }[];
+  latestOrders: {
+    id: string;
+    orderNumber: number;
+    customer: string;
+    items: string;
+    amount: number;
+    status: "PENDING" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+  }[];
+}
+
+export type DashboardPeriod = "today" | "7d" | "30d" | "year";
+
+export interface DashboardStat {
+  value: number;
+  /** Percent change vs the previous period; null when there is no previous data. */
+  delta: number | null;
+  series: number[];
 }
 
 export interface SitemapData {

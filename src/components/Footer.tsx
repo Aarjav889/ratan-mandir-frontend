@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { CATEGORY_TAXONOMY } from "@/lib/categoryTaxonomy";
+import { useCategories } from "@/lib/useCategories";
 import Logo from "@/components/Logo";
 import { whatsappHref } from "@/lib/contact";
 
@@ -64,6 +64,7 @@ function NewsletterForm() {
 }
 
 export default function Footer() {
+  const categories = useCategories();
   return (
     <footer className="bg-maroonDeep text-ivory">
       <div className="container-page grid gap-10 py-14 md:grid-cols-5">
@@ -106,7 +107,7 @@ export default function Footer() {
         </div>
 
         <FooterColumn title="Shop">
-          {CATEGORY_TAXONOMY.map((category) => (
+          {categories.map((category) => (
             <li key={category.slug}>
               <Link href={category.href} className="hover:text-gold">
                 {category.label}

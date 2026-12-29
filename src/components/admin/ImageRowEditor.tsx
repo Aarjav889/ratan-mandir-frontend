@@ -106,7 +106,7 @@ export default function ImageRowEditor({
               placeholder="Image URL (or upload a file below)"
               value={value.url}
               onChange={(e) => onChange({ ...value, url: e.target.value })}
-              className="min-w-0 flex-1 rounded-card border border-line bg-card px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+              className="min-w-0 flex-1 min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
             />
             <button
               type="button"
@@ -122,7 +122,7 @@ export default function ImageRowEditor({
             placeholder="Alt text"
             value={value.altText}
             onChange={(e) => onChange({ ...value, altText: e.target.value })}
-            className="rounded-card border border-line bg-card px-3 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
+            className="min-h-[44px] rounded-[10px] border border-line bg-card px-3.5 py-2 font-mulish text-sm text-ink outline-none focus:border-gold"
           />
         </div>
       </div>
@@ -139,7 +139,7 @@ export default function ImageRowEditor({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={isUploading}
-          className="rounded-card border border-gold/60 bg-card px-3 py-1.5 font-mulish text-xs font-semibold text-maroon transition-colors hover:border-gold disabled:opacity-60"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-gold bg-card px-4 text-sm font-extrabold text-maroon transition-colors hover:border-gold disabled:opacity-60"
         >
           {isUploading ? "Uploading..." : "Upload Image"}
         </button>
