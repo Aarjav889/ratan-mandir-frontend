@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DELIVERY_RANGE_TEXT } from "@/lib/siteConfig";
 
 interface Estimate {
   pincode: string;
@@ -117,7 +118,7 @@ export default function DeliveryEstimate({ pincode: externalPincode }: { pincode
       )}
       {!estimate && !error && !loading && (
         <p className="mt-2 font-mulish text-xs text-inkSoft">
-          {controlled ? "Enter your pincode to see the delivery time." : "Enter your pincode to see when it can reach you. Usually 5–9 working days."}
+          {controlled ? "Enter your pincode to see the delivery time." : `Enter your pincode to see when it can reach you. Usually ${DELIVERY_RANGE_TEXT}.`}
         </p>
       )}
     </div>

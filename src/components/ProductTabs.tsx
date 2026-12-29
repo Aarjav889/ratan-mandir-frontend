@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { OPEN_TAB_EVENT } from "@/components/ProductHighlights";
 
 export interface ProductTabsContent {
   description: string;
@@ -16,6 +17,12 @@ export default function ProductTabs({ content }: { content: ProductTabsContent }
     "description"
   );
 
+  useEffect(() => {
+    const open = (e: Event) => setActiveTab((e as CustomEvent<typeof activeTab>).detail);
+    window.addEventListener(OPEN_TAB_EVENT, open);
+    return () => window.removeEventListener(OPEN_TAB_EVENT, open);
+  }, []);
+
   const tabLabels: { key: keyof Omit<ProductTabsContent, "howToWearLabel" | "certificateImageUrl">; label: string }[] = [
     { key: "description", label: "Description" },
     { key: "benefits", label: "Benefits" },
@@ -24,7 +31,7 @@ export default function ProductTabs({ content }: { content: ProductTabsContent }
   ];
 
   return (
-    <div className="rounded-card border border-line bg-card shadow-soft">
+    <div id="product-tabs" className="scroll-mt-28 rounded-card border border-line bg-card shadow-soft">
       <div className="flex flex-wrap border-b border-line">
         {tabLabels.map((tab) => (
           <button

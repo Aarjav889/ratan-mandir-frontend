@@ -5,7 +5,7 @@ const MAX_MUKHI = 18;
 // `mukhiNumber: null` means "All Rudraksha" (no mukhi filter applied) — used
 // on /shop/rudraksha. A specific number means "viewing that mukhi only" —
 // used on /shop/[category] (e.g. /shop/5).
-function FilterGroups({
+export function MukhiFilterGroups({
   mukhiNumber,
   stockedMukhis,
 }: {
@@ -87,19 +87,10 @@ export default function MukhiFilterPanel({
   stockedMukhis: number[];
 }) {
   return (
-    <aside className="h-fit rounded-card border border-line bg-card shadow-soft md:p-4">
-      <details className="group md:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 font-marcellus text-sm text-ink">
-          Filter
-          <span className="font-mulish text-base transition-transform group-open:rotate-45">+</span>
-        </summary>
-        <div className="border-t border-line px-4 pb-4">
-          <FilterGroups mukhiNumber={mukhiNumber} stockedMukhis={stockedMukhis} />
-        </div>
-      </details>
-      <div className="hidden md:block">
+    <aside className="hidden h-fit rounded-card border border-line bg-card shadow-soft md:block md:p-4">
+      <div>
         <h2 className="font-marcellus text-sm text-ink">Filter</h2>
-        <FilterGroups mukhiNumber={mukhiNumber} stockedMukhis={stockedMukhis} />
+        <MukhiFilterGroups mukhiNumber={mukhiNumber} stockedMukhis={stockedMukhis} />
       </div>
     </aside>
   );

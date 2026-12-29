@@ -7,7 +7,7 @@ export const DEFAULT_FAQS: FaqItem[] = [
   {
     question: "How do I know the Rudraksha or stone I receive is genuine?",
     answer:
-      "Every piece ships with a lab authenticity certificate confirming its origin, mukhi count (for Rudraksha) or gemological details (for stones). We source directly from trusted suppliers in Nepal, Indonesia and Ceylon.",
+      "Every single piece ships with its own individual certificate, not a batch certificate, confirming its origin, mukhi count (for Rudraksha) or gemological details (for stones). Each product page shows where that piece comes from.",
   },
   {
     question: "Can I choose which Rudraksha or stone is right for me?",

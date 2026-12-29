@@ -8,7 +8,7 @@ import VariantRowsEditor, { type VariantFormRow } from "@/components/admin/Varia
 const EMPTY_VALUES: ProductFormValues = {
   name: "",
   description: "",
-  categoryType: "RUDRAKSHA",
+  categoryType: "", // must be chosen on purpose — defaulting to Rudraksha put other products in the wrong category
   customCategoryId: "",
   subCategoryId: "",
   basePrice: "",
@@ -48,6 +48,10 @@ export default function NewProductPage() {
     }
     if (values.images.some((img) => !img.url.trim() || !img.altText.trim())) {
       setError("Every image needs a URL and alt text (or remove the row).");
+      return;
+    }
+    if (!values.categoryType) {
+      setError("Please choose a category.");
       return;
     }
     if (values.categoryType === "CUSTOM" && !values.customCategoryId) {

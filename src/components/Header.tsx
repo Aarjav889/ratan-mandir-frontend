@@ -61,27 +61,30 @@ export default function Header() {
               duplication on small screens. */}
           <Link href="/" onClick={handleLogoClick} aria-label="Ratan Mandir — home" className="flex items-center gap-3 leading-none">
             <Logo size={64} priority />
-            <span className="font-yatra hidden text-xs leading-snug tracking-wide text-inkSoft lg:block">
+            <span className="font-yatra text-lg leading-none text-maroon md:hidden">रतन मंदिर</span>
+            <span className="font-yatra hidden text-xs leading-snug tracking-wide text-inkSoft xl:block">
               रतन मंदिर
               <br />
               Authentic Rudraksha &amp; Spiritual Jewellery
             </span>
           </Link>
 
-          <div className="hidden flex-1 justify-center px-8 md:flex">
+          <div className="hidden min-w-0 flex-1 justify-center px-2 md:flex lg:px-6">
             <SearchBar className="max-w-md" />
           </div>
 
           <div className="ml-auto flex items-center gap-3">
-            <a
-              href={whatsappHref(CONSULTATION_MESSAGE)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="whitespace-nowrap rounded-card bg-maroon px-3 py-2 font-mulish text-xs font-bold text-ivory shadow-soft transition-colors hover:bg-maroonDeep md:px-4 md:text-sm"
-            >
-              <span className="md:hidden">Free Consult</span>
-              <span className="hidden md:inline">Get Free Consultation</span>
-            </a>
+            {whatsappHref(CONSULTATION_MESSAGE) && (
+              <a
+                href={whatsappHref(CONSULTATION_MESSAGE) ?? undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="whitespace-nowrap rounded-card bg-maroon px-3 py-2 font-mulish text-xs font-bold text-ivory shadow-soft transition-colors hover:bg-maroonDeep md:px-4 md:text-sm"
+              >
+                <span className="xl:hidden">Free Consult</span>
+                <span className="hidden xl:inline">Get Free Consultation</span>
+              </a>
+            )}
             {/* Desktop gets the text pill; mobile previously had no login
                 entry point at all other than scrolling to the bottom of
                 the categories drawer — this icon makes it directly visible

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { apiGet, apiGetOrNull } from "@/lib/api";
 import type { ProductCardData } from "@/components/ProductCard";
-import ProductCard from "@/components/ProductCard";
-import MukhiFilterPanel from "@/components/shop/MukhiFilterPanel";
+import MukhiFilterPanel, { MukhiFilterGroups } from "@/components/shop/MukhiFilterPanel";
+import ProductGrid from "@/components/shop/ProductGrid";
+import ListingToolbar from "@/components/shop/ListingToolbar";
+import EmptyListing from "@/components/shop/EmptyListing";
 import SeekFilter from "@/components/shop/SeekFilter";
 import CategoryBanner from "@/components/CategoryBanner";
 
@@ -46,15 +48,12 @@ export default async function AllRudrakshaPage({ searchParams }: { searchParams:
 
         <div>
           {products.length > 0 ? (
-            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-              {products.map((product) => (
-                <ProductCard key={product.productId} product={product} />
-              ))}
-            </div>
+            <>
+              <ListingToolbar filter={<MukhiFilterGroups mukhiNumber={null} stockedMukhis={stockedMukhis} />} />
+              <ProductGrid products={products} className="grid grid-cols-2 gap-5 sm:grid-cols-3" />
+            </>
           ) : (
-            <p className="font-mulish text-sm text-inkSoft">
-              No Rudraksha products are listed yet. Check back soon.
-            </p>
+            <EmptyListing label={"Rudraksha"} />
           )}
         </div>
       </div>

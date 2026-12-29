@@ -4,9 +4,11 @@ import { apiGetOrNull } from "@/lib/api";
 import type { CustomCategoryPageData, MukhiInfoDto } from "@/types/api";
 import CustomCategoryListing from "@/components/shop/CustomCategoryListing";
 import type { ProductCardData } from "@/components/ProductCard";
-import ProductCard from "@/components/ProductCard";
+import ProductGrid from "@/components/shop/ProductGrid";
+import ListingToolbar from "@/components/shop/ListingToolbar";
+import EmptyListing from "@/components/shop/EmptyListing";
 import SeekFilter from "@/components/shop/SeekFilter";
-import MukhiFilterPanel from "@/components/shop/MukhiFilterPanel";
+import MukhiFilterPanel, { MukhiFilterGroups } from "@/components/shop/MukhiFilterPanel";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const MAX_MUKHI = 18;
@@ -107,16 +109,12 @@ export default async function ShopMukhiPage({ params, searchParams }: ShopMukhiP
         {/* Product grid */}
         <div>
           {products.length > 0 ? (
-            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-              {products.map((product) => (
-                <ProductCard key={product.productId} product={product} />
-              ))}
-            </div>
+            <>
+              <ListingToolbar filter={<MukhiFilterGroups mukhiNumber={mukhiNumber} stockedMukhis={stockedMukhis} />} />
+              <ProductGrid products={products} className="grid grid-cols-2 gap-5 sm:grid-cols-3" />
+            </>
           ) : (
-            <p className="font-mulish text-sm text-inkSoft">
-              No products are listed for {mukhiNumber} Mukhi Rudraksha yet. Check back soon,
-              or browse another mukhi from the filter.
-            </p>
+            <EmptyListing label={`${mukhiNumber} Mukhi Rudraksha`} />
           )}
         </div>
       </div>

@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { apiGetOrNull } from "@/lib/api";
 import type { CustomCategoryPageData, VarietyPageData } from "@/types/api";
 import CustomCategoryListing from "@/components/shop/CustomCategoryListing";
-import ProductCard from "@/components/ProductCard";
 import { getCategoryBySlug } from "@/lib/categoryTaxonomy";
 import VarietyChipRail from "@/components/shop/VarietyChipRail";
+import ProductGrid from "@/components/shop/ProductGrid";
+import ListingToolbar from "@/components/shop/ListingToolbar";
+import EmptyListing from "@/components/shop/EmptyListing";
 import SeekFilter from "@/components/shop/SeekFilter";
 import CategoryBanner from "@/components/CategoryBanner";
 
@@ -78,19 +80,16 @@ export default async function CategoryVarietyPage({ params, searchParams }: Cate
         basePath={`/shop/${params.category}`}
       />
 
-      <SeekFilter available={data.availableSeeks} layout="row" />
+      <SeekFilter available={data.availableSeeks} layout={params.category === "energy-stones" ? "chips" : "row"} />
 
       {products.length > 0 ? (
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.productId} product={product} />
-          ))}
-        </div>
-      ) : (
-        <p className="font-mulish text-sm text-inkSoft">
-          No products are listed under {variety.label} yet. Check back soon.
-        </p>
-      )}
+            <>
+              <ListingToolbar />
+              <ProductGrid products={products} className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4" />
+            </>
+          ) : (
+            <EmptyListing label={variety.label} />
+          )}
       </div>
     </>
   );
