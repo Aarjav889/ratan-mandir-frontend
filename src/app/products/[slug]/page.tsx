@@ -115,6 +115,13 @@ const CATEGORY_COPY: Record<CategoryType, CategoryCopyEntry> = {
     howToWearLabel: "What's Inside",
     certLabel: "materials used",
   },
+  CUSTOM: {
+    benefits: () =>
+      "Traditionally used as a mindful companion for daily spiritual practice. Individual experiences vary, and this is not a substitute for medical or professional advice.",
+    howToWear: "Handle with care and keep away from prolonged water exposure to preserve the finish.",
+    howToWearLabel: "How to Wear",
+    certLabel: "material and craftsmanship",
+  },
 };
 
 function buildTabContent(product: {

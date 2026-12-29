@@ -4,16 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/admin/PageHeader";
 import Panel from "@/components/admin/Panel";
+import { btnPrimary } from "@/components/admin/ui";
+import type { AdminCategoryRow, CategoryStatus } from "@/types/api";
 
-type CatStatus = "LIVE" | "COMING_SOON" | "INACTIVE";
-interface Category {
-  type: string;
-  name: string;
-  status: CatStatus;
-  sortOrder: number;
-  subCategories: number;
-  products: number;
-}
+type CatStatus = CategoryStatus;
+type Category = AdminCategoryRow;
+
+const rowKey = (c: Category) => (c.kind === "custom" ? `c:${c.id}` : `b:${c.type}`);
+const editHref = (c: Category) => (c.kind === "custom" ? `/admin/categories/c/${c.id}/edit` : `/admin/categories/${c.type}/edit`);
 
 const STATUS_LABEL: Record<CatStatus, string> = { LIVE: "Live", COMING_SOON: "Coming soon", INACTIVE: "Inactive" };
 const PILL: Record<CatStatus, string> = {
@@ -39,14 +37,25 @@ export default function AdminCategoriesPage() {
     load();
   }, []);
 
-  const patch = async (type: string, body: object) => {
-    const res = await fetch(`/api/admin/categories/${type}`, {
+  // Built-ins and custom categories live behind different endpoints.
+  const send = async (c: Category, body: object) => {
+    const url = c.kind === "custom" ? `/api/admin/custom-categories/${c.id}` : `/api/admin/categories/${c.type}`;
+    const res = await fetch(url, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (!res.ok) setError("Could not save the change.");
-    else load();
+    if (!res.ok) {
+      const b = await res.json().catch(() => ({}));
+      setError(b.error ?? "Could not save the change.");
+      return false;
+    }
+    return true;
+  };
+
+  const patch = async (c: Category, body: object) => {
+    setError(null);
+    if (await send(c, body)) load();
   };
 
   // Move = swap sort positions with the neighbour, then renumber everything.
@@ -56,14 +65,20 @@ export default function AdminCategoriesPage() {
     const j = index + dir;
     if (j < 0 || j >= next.length) return;
     [next[index], next[j]] = [next[j], next[index]];
-    await Promise.all(next.map((c, i) => (c.sortOrder === i + 1 ? null : patch(c.type, { sortOrder: i + 1 }))));
+    setError(null);
+    await Promise.all(next.map((c, i) => (c.sortOrder === i + 1 ? null : send(c, { sortOrder: i + 1 }))));
+    load();
   };
 
   const count = (s: CatStatus) => rows?.filter((c) => c.status === s).length ?? 0;
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Categories" subtitle="Choose which categories customers can shop, and their order." />
+      <PageHeader
+        title="Categories"
+        subtitle="Choose which categories customers can shop, and their order."
+        actions={<Link href="/admin/categories/new" className={btnPrimary}>+ Add category</Link>}
+      />
       <section className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
         {[
           { s: "LIVE" as const, note: "Customers can shop" },
@@ -87,7 +102,7 @@ export default function AdminCategoriesPage() {
           </thead>
           <tbody>
             {rows?.map((c, i) => (
-              <tr key={c.type} className="border-b border-ivoryDeep last:border-0">
+              <tr key={rowKey(c)} className="border-b border-ivoryDeep last:border-0">
                 <td className="px-3 py-2">
                   <div className="flex items-center gap-1">
                     <span className="w-5">{i + 1}</span>
@@ -95,21 +110,21 @@ export default function AdminCategoriesPage() {
                     <button type="button" aria-label={`Move ${c.name} down`} disabled={i === rows.length - 1} onClick={() => move(i, 1)} className="min-h-[44px] min-w-[44px] disabled:opacity-30">↓</button>
                   </div>
                 </td>
-                <td className="px-3 py-2 font-semibold"><Link href={`/admin/categories/${c.type}/edit`} className="text-maroon hover:underline">{c.name}</Link></td>
+                <td className="px-3 py-2 font-semibold"><Link href={editHref(c)} className="text-maroon hover:underline">{c.name}</Link></td>
                 <td className="px-3 py-2">{c.subCategories}</td>
                 <td className="px-3 py-2">{c.products}</td>
                 <td className="px-3 py-2">
-                  <label className="sr-only" htmlFor={`status-${c.type}`}>Status of {c.name}</label>
+                  <label className="sr-only" htmlFor={`status-${rowKey(c)}`}>Status of {c.name}</label>
                   <select
-                    id={`status-${c.type}`}
+                    id={`status-${rowKey(c)}`}
                     value={c.status}
-                    onChange={(e) => patch(c.type, { status: e.target.value })}
+                    onChange={(e) => patch(c, { status: e.target.value })}
                     className={`min-h-[44px] rounded-full px-3 text-xs font-bold ${PILL[c.status]}`}
                   >
                     {(Object.keys(STATUS_LABEL) as CatStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
                   </select>
                 </td>
-                <td className="px-3 py-2"><Link href={`/admin/categories/${c.type}/edit`} className="font-bold text-maroon hover:underline">Edit</Link></td>
+                <td className="px-3 py-2"><Link href={editHref(c)} className="font-bold text-maroon hover:underline">Edit</Link></td>
               </tr>
             ))}
           </tbody>

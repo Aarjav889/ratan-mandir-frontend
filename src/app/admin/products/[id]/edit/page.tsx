@@ -11,6 +11,8 @@ interface ProductDetail {
   name: string;
   description: string;
   categoryType: string;
+  customCategoryId?: string | null;
+  subCategoryId?: string | null;
   basePrice: string;
   mrp: string | null;
   origin: string | null;
@@ -56,6 +58,8 @@ export default function EditProductPage() {
           name: p.name,
           description: p.description,
           categoryType: p.categoryType,
+          customCategoryId: p.customCategoryId ?? "",
+          subCategoryId: p.subCategoryId ?? "",
           basePrice: p.basePrice,
           mrp: p.mrp ?? "",
           origin: p.origin ?? "",
@@ -108,6 +112,8 @@ export default function EditProductPage() {
           name: values.name.trim(),
           description: values.description.trim(),
           categoryType: values.categoryType,
+          customCategoryId: values.categoryType === "CUSTOM" ? values.customCategoryId || null : null,
+          subCategoryId: values.categoryType === "CUSTOM" ? values.subCategoryId || null : null,
           basePrice: Number(values.basePrice),
           mrp: values.mrp.trim() ? Number(values.mrp) : null,
           origin: values.origin.trim() || null,

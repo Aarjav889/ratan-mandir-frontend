@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import type { ChangeEvent, ReactNode } from "react";
+import { useEffect, useState, type ChangeEvent, type ReactNode } from "react";
 import { btnGhost, btnPrimary, cardCls, inputCls } from "@/components/admin/ui";
 import ImageRowEditor, { type ImageRow } from "@/components/admin/ImageRowEditor";
 import { ALLOWED_LABEL, IMAGE_RULES } from "@/lib/imageRules";
 import { PURPOSE_TAXONOMY } from "@/lib/purposeTaxonomy";
+import type { AdminCategoryRow, CustomCategoryDetail } from "@/types/api";
 
 const CATEGORY_OPTIONS: { value: string; label: string }[] = [
   { value: "RUDRAKSHA", label: "Rudraksha" },
@@ -22,6 +23,9 @@ export interface ProductFormValues {
   name: string;
   description: string;
   categoryType: string;
+  /** Only meaningful when categoryType is "CUSTOM"; "" otherwise. */
+  customCategoryId: string;
+  subCategoryId: string;
   basePrice: string;
   mrp: string;
   origin: string;
@@ -126,6 +130,43 @@ export default function ProductFormFields({
   error: string | null;
 }) {
   const selectedSeeks = values.seeks.length;
+  const isCustom = values.categoryType === "CUSTOM";
+
+  // Custom categories join the built-in ones in the dropdown.
+  const [customCats, setCustomCats] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    fetch("/api/admin/categories")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((d: { categories: AdminCategoryRow[] } | null) =>
+        setCustomCats((d?.categories ?? []).flatMap((c) => (c.kind === "custom" ? [{ id: c.id, name: c.name }] : [])))
+      )
+      .catch(() => setCustomCats([]));
+  }, []);
+
+  // Sub-categories of the chosen custom category.
+  const [subOptions, setSubOptions] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    if (!isCustom || !values.customCategoryId) {
+      setSubOptions([]);
+      return;
+    }
+    let cancelled = false;
+    fetch(`/api/admin/custom-categories/${values.customCategoryId}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((d: { category: CustomCategoryDetail } | null) => {
+        if (!cancelled) setSubOptions((d?.category.subCategories ?? []).map((s) => ({ id: s.id, name: s.name })));
+      })
+      .catch(() => !cancelled && setSubOptions([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [isCustom, values.customCategoryId]);
+
+  const categoryValue = isCustom ? `custom:${values.customCategoryId}` : values.categoryType;
+  const onCategoryChange = (v: string) =>
+    v.startsWith("custom:")
+      ? onChange({ categoryType: "CUSTOM", customCategoryId: v.slice(7), subCategoryId: "" })
+      : onChange({ categoryType: v, customCategoryId: "", subCategoryId: "" });
   return (
     <form
       className="flex flex-col gap-5"
@@ -153,10 +194,23 @@ export default function ProductFormFields({
               <Field label="Name" value={values.name} onChange={(e) => onChange({ name: e.target.value })} required className="flex-[2_1_300px]" />
               <label className={`${labelCls} flex-[1_1_200px]`}>
                 Category
-                <select value={values.categoryType} onChange={(e) => onChange({ categoryType: e.target.value })} className={`${inputCls} w-full font-normal`}>
+                <select value={categoryValue} onChange={(e) => onCategoryChange(e.target.value)} className={`${inputCls} w-full font-normal`}>
                   {CATEGORY_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                  {customCats.map((c) => <option key={c.id} value={`custom:${c.id}`}>{c.name}</option>)}
+                  {isCustom && !customCats.some((c) => c.id === values.customCategoryId) && (
+                    <option value={`custom:${values.customCategoryId}`}>Custom category</option>
+                  )}
                 </select>
               </label>
+              {isCustom && (
+                <label className={`${labelCls} flex-[1_1_200px]`}>
+                  Sub-category
+                  <select value={values.subCategoryId} onChange={(e) => onChange({ subCategoryId: e.target.value })} className={`${inputCls} w-full font-normal`}>
+                    <option value="">None</option>
+                    {subOptions.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
+                </label>
+              )}
             </div>
             <label className={labelCls}>
               <span>Description<span className="text-maroon"> *</span></span>
