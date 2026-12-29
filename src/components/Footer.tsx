@@ -189,7 +189,9 @@ export default function Footer() {
               <span className="cursor-default">Our Process</span>
             </li>
             <li>
-              <span className="cursor-default">Journal</span>
+              <Link href="/journal" className="hover:text-gold">
+                Journal
+              </Link>
             </li>
           </FooterColumn>
 

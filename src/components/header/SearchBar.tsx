@@ -1,9 +1,9 @@
 "use client";
 
+import ProductImage from "@/components/ProductImage";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { formatInr } from "@/lib/format";
 
 interface Suggestion {
@@ -101,7 +101,7 @@ export default function SearchBar({ className = "" }: { className?: string }) {
                   className="flex items-center gap-3 border-b border-line px-3 py-2 last:border-b-0 hover:bg-ivoryDeep"
                 >
                   <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-card bg-ivoryDeep">
-                    {s.image && <Image src={s.image} alt={s.name} fill sizes="40px" className="object-cover" />}
+                    <ProductImage src={s.image} alt={s.name} sizes="40px" logoOnly />
                   </div>
                   <span className="flex-1 truncate font-mulish text-sm text-ink">{s.name}</span>
                   <span className="shrink-0 font-mulish text-xs font-bold text-maroon">{formatInr(s.price)}</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import ProductImage from "@/components/ProductImage";
 import { useEffect, useRef, useState } from "react";
 import { checkImageFile, describeRule, ratioWarning } from "@/lib/imageRules";
 
@@ -79,14 +80,7 @@ export default function ImageRowEditor({
       )}
       <div className="flex gap-3">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-card border border-line bg-card">
-          {value.url ? (
-            // eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary external/blob URL, not a storefront image
-            <img src={value.url} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center font-mulish text-[9px] text-inkSoft">
-              No image
-            </div>
-          )}
+          <ProductImage src={value.url} alt="" sizes="64px" unoptimized />
           {value.url && (
             <button
               type="button"

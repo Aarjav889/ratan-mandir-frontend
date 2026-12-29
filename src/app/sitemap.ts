@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { apiGet } from "@/lib/api";
 import type { SitemapData } from "@/types/api";
+import type { JournalListResponse } from "@/lib/journal";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -42,8 +43,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  // Journal: list page plus every published article (paged, 12 at a time).
+  const journalRoutes: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/journal`, changeFrequency: "weekly", priority: 0.6 },
+  ];
+  try {
+    for (let page = 1; page <= 50; page++) {
+      const list = await apiGet<JournalListResponse>(`/journal/posts?page=${page}`);
+      for (const p of [...(list.latest ? [list.latest] : []), ...list.items]) {
+        journalRoutes.push({
+          url: `${SITE_URL}/journal/${p.slug}`,
+          lastModified: new Date(p.publishedAt),
+          changeFrequency: "monthly",
+          priority: 0.6,
+        });
+      }
+      if (!list.hasMore) break;
+    }
+  } catch {
+    // Journal API unavailable: still serve the rest of the sitemap.
+  }
+
   return [
     ...staticRoutes,
+    ...journalRoutes,
     ...mukhiRoutes,
     ...rudrakshaVarietyRoutes,
     ...categoryVarietyRoutes,

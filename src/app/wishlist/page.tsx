@@ -1,5 +1,6 @@
 "use client";
 
+import ProductImage from "@/components/ProductImage";
 import Link from "next/link";
 import { useWishlist } from "@/context/WishlistContext";
 import { formatInr } from "@/lib/format";
@@ -29,14 +30,7 @@ export default function WishlistPage() {
               className="flex flex-col overflow-hidden rounded-card border border-line bg-card shadow-soft"
             >
               <Link href={`/products/${item.slug}`} className="relative aspect-square w-full bg-ivoryDeep">
-                {item.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center font-mulish text-xs text-inkSoft">
-                    Image coming soon
-                  </div>
-                )}
+                <ProductImage src={item.image} alt={item.name} sizes="(min-width: 1024px) 25vw, 50vw" />
               </Link>
               <div className="flex flex-1 flex-col gap-2 p-4">
                 <Link href={`/products/${item.slug}`} className="font-marcellus text-base text-ink">

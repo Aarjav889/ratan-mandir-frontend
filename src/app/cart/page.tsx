@@ -1,7 +1,7 @@
 "use client";
 
+import ProductImage from "@/components/ProductImage";
 import Link from "next/link";
-import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import { useCoupon } from "@/context/CouponContext";
 import { formatInr } from "@/lib/format";
@@ -42,7 +42,7 @@ export default function CartPage() {
               className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center"
             >
               <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-card border border-line bg-ivoryDeep">
-                <Image src={item.image} alt={item.name} fill sizes="96px" className="object-cover" />
+                <ProductImage src={item.image} alt={item.name} sizes="96px" />
               </div>
 
               <div className="flex-1">

@@ -1,7 +1,7 @@
 "use client";
 
+import ProductImage from "@/components/ProductImage";
 import Link from "next/link";
-import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import { useCartDrawer } from "@/context/CartDrawerContext";
 import { useCoupon } from "@/context/CouponContext";
@@ -84,7 +84,7 @@ export default function CartDrawer() {
                     className="flex gap-3 px-5 py-4"
                   >
                     <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-card border border-line bg-ivoryDeep">
-                      <Image src={item.image} alt={item.name} fill sizes="80px" className="object-cover" />
+                      <ProductImage src={item.image} alt={item.name} sizes="80px" />
                     </div>
                     <div className="flex-1">
                       <Link

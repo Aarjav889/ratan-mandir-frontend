@@ -1,8 +1,8 @@
 "use client";
 
+import ProductImage from "@/components/ProductImage";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useCategories } from "@/lib/useCategories";
 import type { MegaMenuPreview } from "@/types/api";
 
@@ -151,19 +151,12 @@ export default function MegaMenu({ menuPreview }: { menuPreview: MegaMenuPreview
                       className="group flex flex-col gap-2"
                     >
                       <div className="relative aspect-square w-full overflow-hidden rounded-card bg-ivoryDeep">
-                        {product.image ? (
-                          <Image
-                            src={product.image}
-                            alt={product.name}
-                            fill
-                            sizes="220px"
-                            className="object-cover transition-transform duration-300 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center font-mulish text-xs text-inkSoft">
-                            Image coming soon
-                          </div>
-                        )}
+                        <ProductImage
+                          src={product.image}
+                          alt={product.name}
+                          sizes="220px"
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
                       </div>
                       <span className="font-mulish text-sm leading-tight text-ink group-hover:text-maroon">
                         {product.name}
