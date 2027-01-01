@@ -234,36 +234,20 @@ export default function CheckoutPage() {
     return <div className="container-page py-24 text-center font-mulish text-sm text-inkSoft">Loading…</div>;
   }
 
-  if (!customer && !successMessage) {
-    return (
-      <div className="container-page flex flex-col items-center gap-4 py-24 text-center">
-        <h1 className="font-marcellus text-3xl text-maroonDeep">Please log in to place your order</h1>
-        <p className="max-w-md font-mulish text-sm text-inkSoft">
-          Your cart is saved. Log in or create an account, and you&apos;ll come straight back here to finish checkout.
-        </p>
-        <div className="flex gap-3">
-          <Link
-            href="/account/login?next=/checkout"
-            className="rounded-card bg-maroon px-7 py-3 font-mulish text-sm font-bold text-ivory shadow-soft hover:bg-maroonDeep"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/account/signup?next=/checkout"
-            className="rounded-card border border-maroon px-7 py-3 font-mulish text-sm font-bold text-maroon"
-          >
-            Create account
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   if (successMessage) {
     return (
       <div className="container-page flex flex-col items-center gap-4 py-24 text-center">
         <h1 className="font-marcellus text-3xl text-maroonDeep">Thank You</h1>
         <p className="max-w-md font-mulish text-sm text-inkSoft">{successMessage}</p>
+        {!customer && (
+          <p className="max-w-md font-mulish text-sm text-inkSoft">
+            To track this order and get your invoice,{" "}
+            <Link href="/account/login?next=/account/orders" className="font-bold text-maroon underline">
+              log in
+            </Link>{" "}
+            with the mobile number or email you used to pay.
+          </p>
+        )}
         <button
           type="button"
           onClick={() => router.push("/")}
@@ -281,7 +265,16 @@ export default function CheckoutPage() {
           available. Harmless to load even when keys are unset. */}
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
 
-      <h1 className="mb-8 font-marcellus text-3xl text-maroonDeep">Checkout</h1>
+      <h1 className={`font-marcellus text-3xl text-maroonDeep ${customer ? "mb-8" : "mb-2"}`}>Checkout</h1>
+      {!customer && (
+        <p className="mb-8 font-mulish text-sm text-inkSoft">
+          No account needed. Already have one?{" "}
+          <Link href="/account/login?next=/checkout" className="font-bold text-maroon underline">
+            Log in
+          </Link>{" "}
+          (optional)
+        </p>
+      )}
 
       <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
         <form

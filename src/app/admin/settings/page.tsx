@@ -63,7 +63,7 @@ export default function AdminSettingsPage() {
             {data?.courier.lastStatusAt ? `Last status received ${new Date(data.courier.lastStatusAt).toLocaleString("en-IN")}` : "No status received yet"}
           </span>
         </div>
-        <p className="mt-3 text-sm text-inkSoft">The panel only reads parcel status. The courier login and webhook secret live in server environment variables and are never shown here.</p>
+        <p className="mt-3 text-sm text-inkSoft">Paid orders can be booked from the order page. The courier login and webhook secret live in server environment variables and are never shown here.</p>
         <button type="button" onClick={test} className="mt-3 min-h-[44px] rounded-card border border-gold/60 px-4 text-sm font-bold text-maroon">Test connection</button>
       </Panel>
       <Panel title="Live status updates">

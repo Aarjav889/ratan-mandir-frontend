@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import OrderStatusSelect from "@/components/admin/OrderStatusSelect";
+import ShipmentPanel from "@/components/admin/ShipmentPanel";
 import { formatInr } from "@/lib/format";
 
 interface OrderDetail {
@@ -14,6 +15,9 @@ interface OrderDetail {
   discountAmount: string | null;
   razorpayOrderId: string | null;
   razorpayPaymentId: string | null;
+  awb: string | null;
+  courier: string | null;
+  shiprocketShipmentId: string | null;
   createdAt: string;
   customer: { name: string; email: string | null; phone: string | null } | null;
   shippingAddress: {
@@ -180,6 +184,15 @@ export default function AdminOrderDetailPage() {
             <h2 className="mb-4 font-marcellus text-xl font-normal text-ink">Status</h2>
             <OrderStatusSelect orderId={order.id} status={order.status} />
           </section>
+
+          <ShipmentPanel
+            orderId={order.id}
+            status={order.status}
+            shipmentId={order.shiprocketShipmentId}
+            awb={order.awb}
+            courier={order.courier}
+            onCreated={(shipmentId) => setOrder((prev) => (prev ? { ...prev, shiprocketShipmentId: shipmentId } : prev))}
+          />
 
           <section className="rounded-[14px] border border-line bg-card p-5">
             <h2 className="mb-4 font-marcellus text-xl font-normal text-ink">Customer</h2>

@@ -132,7 +132,9 @@ export default function Footer() {
             </Link>
           </li>
           <li>
-            <span className="cursor-default">Contact Us</span>
+            <a href={`mailto:${EMAIL}`} className="hover:text-gold">
+              Contact Us
+            </a>
           </li>
         </FooterColumn>
 

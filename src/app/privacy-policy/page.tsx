@@ -1,3 +1,4 @@
+import { BUSINESS_ADDRESS, EMAIL } from "@/lib/contact";
 import type { Metadata } from "next";
 import { LegalPageLayout, Section, SubHeading, P, List } from "@/components/legal/LegalPage";
 
@@ -461,9 +462,9 @@ export default function PrivacyPolicyPage() {
 
       <Section number="23" heading="Contact Information">
         <P>Ratan Mandir</P>
-        <P>Email: [Insert Official Privacy/Support Email]</P>
-        <P>Phone: [Insert Official Contact Number]</P>
-        <P>Address: [Insert Registered Business Address]</P>
+        <P>Email: {EMAIL}</P>
+        <P>WhatsApp: +91 79740 06858</P>
+        <P>Address: {BUSINESS_ADDRESS}</P>
         <P>
           For privacy-related matters, please use the official contact information published by
           Ratan Mandir on its website.

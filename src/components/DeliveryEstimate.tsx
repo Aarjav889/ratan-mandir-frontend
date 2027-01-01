@@ -11,6 +11,7 @@ interface Estimate {
   maxDays: number;
   earliest: string;
   latest: string;
+  source: "default" | "courier";
 }
 
 const STORAGE_KEY = "rm-delivery-pincode";
@@ -110,7 +111,8 @@ export default function DeliveryEstimate({ pincode: externalPincode }: { pincode
       {estimate && (
         <p className="mt-2 font-mulish text-sm text-ink">
           Delivery to <strong>{estimate.city}, {estimate.state}</strong> in{" "}
-          <strong>{estimate.minDays}–{estimate.maxDays} working days</strong>
+          <strong>{estimate.minDays === estimate.maxDays ? estimate.minDays : `${estimate.minDays}–${estimate.maxDays}`}{" "}
+            {estimate.source === "courier" ? "days" : "working days"}</strong>
           <span className="block text-xs text-inkSoft">
             Expected {fmt(estimate.earliest)} – {fmt(estimate.latest)}
           </span>

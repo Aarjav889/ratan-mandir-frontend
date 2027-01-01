@@ -1,3 +1,4 @@
+import { BUSINESS_ADDRESS, EMAIL } from "@/lib/contact";
 import type { Metadata } from "next";
 import { LegalPageLayout, Section, P, List } from "@/components/legal/LegalPage";
 
@@ -250,9 +251,9 @@ export default function DisclaimerPolicyPage() {
 
       <Section number="18" heading="Contact Information">
         <P>Ratan Mandir</P>
-        <P>Email: [Insert Official Email]</P>
-        <P>Phone: [Insert Official Contact Number]</P>
-        <P>Registered Address: [Insert Registered Business Address]</P>
+        <P>Email: {EMAIL}</P>
+        <P>WhatsApp: +91 79740 06858</P>
+        <P>Address: {BUSINESS_ADDRESS}</P>
         <P>For questions concerning this Disclaimer Policy, customers may contact Ratan Mandir through its official contact channels.</P>
       </Section>
     </LegalPageLayout>
